@@ -1,0 +1,1012 @@
+State 74 conflicts: 1 shift/reduce
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: declarations commands
+    2        | declarations
+    3        | commands
+
+    4 declarations: declaration
+    5             | declarations declaration
+
+    6 declaration: QUERY WORD EQUAL query SEMICOLON
+    7            | QUERY WORD EQUAL list_of_queris SEMICOLON
+    8            | RESULT_OF_QUERY WORD SEMICOLON
+
+    9 commands: command
+   10         | commands command
+
+   11 command: EXEC WORD SEMICOLON
+   12        | IF condition BEGIN_T commands END_T
+   13        | FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | assing_command SEMICOLON
+
+   15 assing_command: WORD EQUAL EXEC WORD
+   16               | WORD EQUAL WORD set_operator WORD
+
+   17 condition: EMPTY LPAREN WORD RPAREN
+   18          | URL_EXISTS LPAREN WORD COMMA STRING RPAREN
+   19          | NOT_EMPTY LPAREN WORD RPAREN
+
+   20 list_of_queris: LBRACK query_list RBRACK
+
+   21 query_list: query
+   22           | query_list COMMA query
+
+   23 query: LT terms RT
+
+   24 terms: term
+   25      | terms term
+
+   26 term: directive
+   27     | WORD
+   28     | STRING
+   29     | operator term
+   30     | term PIPE term
+
+   31 operator: PLUS
+   32         | MINUS
+   33         | STAR
+
+   34 set_operator: PLUSPLUS
+   35             | MINUSMINUS
+   36             | STARSTAR
+
+   37 directive: WORD COLON VALUE
+
+   38 VALUE: WORD
+   39      | STRING
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+error (256)
+QUERY (258) 6 7
+RESULT_OF_QUERY (259) 8
+EXEC (260) 11 15
+IF (261) 12
+FOR (262) 13
+BEGIN_T (263) 12 13
+END_T (264) 12 13
+IN (265) 13
+EMPTY (266) 17
+NOT_EMPTY (267) 19
+URL_EXISTS (268) 18
+PLUS (269) 31
+MINUS (270) 32
+STAR (271) 33
+PIPE (272) 30
+PLUSPLUS (273) 34
+MINUSMINUS (274) 35
+STARSTAR (275) 36
+LT (276) 23
+RT (277) 23
+LBRACK (278) 20
+RBRACK (279) 20
+LPAREN (280) 17 18 19
+RPAREN (281) 17 18 19
+COMMA (282) 18 22
+SEMICOLON (283) 6 7 8 11 14
+EQUAL (284) 6 7 15 16
+COLON (285) 37
+WORD (286) 6 7 8 11 13 15 16 17 18 19 27 37 38
+STRING (287) 18 28 39
+
+
+Nonterminals, with rules where they appear
+
+$accept (33)
+    on left: 0
+program (34)
+    on left: 1 2 3, on right: 0
+declarations (35)
+    on left: 4 5, on right: 1 2 5
+declaration (36)
+    on left: 6 7 8, on right: 4 5
+commands (37)
+    on left: 9 10, on right: 1 3 10 12 13
+command (38)
+    on left: 11 12 13 14, on right: 9 10
+assing_command (39)
+    on left: 15 16, on right: 14
+condition (40)
+    on left: 17 18 19, on right: 12
+list_of_queris (41)
+    on left: 20, on right: 7 13
+query_list (42)
+    on left: 21 22, on right: 20 22
+query (43)
+    on left: 23, on right: 6 21 22
+terms (44)
+    on left: 24 25, on right: 23 25
+term (45)
+    on left: 26 27 28 29 30, on right: 24 25 29 30
+operator (46)
+    on left: 31 32 33, on right: 29
+set_operator (47)
+    on left: 34 35 36, on right: 16
+directive (48)
+    on left: 37, on right: 26
+VALUE (49)
+    on left: 38 39, on right: 37
+
+
+state 0
+
+    0 $accept: . program $end
+    1 program: . declarations commands
+    2        | . declarations
+    3        | . commands
+    4 declarations: . declaration
+    5             | . declarations declaration
+    6 declaration: . QUERY WORD EQUAL query SEMICOLON
+    7            | . QUERY WORD EQUAL list_of_queris SEMICOLON
+    8            | . RESULT_OF_QUERY WORD SEMICOLON
+    9 commands: . command
+   10         | . commands command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    QUERY            shift, and go to state 1
+    RESULT_OF_QUERY  shift, and go to state 2
+    EXEC             shift, and go to state 3
+    IF               shift, and go to state 4
+    FOR              shift, and go to state 5
+    WORD             shift, and go to state 6
+
+    program         go to state 7
+    declarations    go to state 8
+    declaration     go to state 9
+    commands        go to state 10
+    command         go to state 11
+    assing_command  go to state 12
+
+
+state 1
+
+    6 declaration: QUERY . WORD EQUAL query SEMICOLON
+    7            | QUERY . WORD EQUAL list_of_queris SEMICOLON
+
+    WORD  shift, and go to state 13
+
+
+state 2
+
+    8 declaration: RESULT_OF_QUERY . WORD SEMICOLON
+
+    WORD  shift, and go to state 14
+
+
+state 3
+
+   11 command: EXEC . WORD SEMICOLON
+
+    WORD  shift, and go to state 15
+
+
+state 4
+
+   12 command: IF . condition BEGIN_T commands END_T
+   17 condition: . EMPTY LPAREN WORD RPAREN
+   18          | . URL_EXISTS LPAREN WORD COMMA STRING RPAREN
+   19          | . NOT_EMPTY LPAREN WORD RPAREN
+
+    EMPTY       shift, and go to state 16
+    NOT_EMPTY   shift, and go to state 17
+    URL_EXISTS  shift, and go to state 18
+
+    condition  go to state 19
+
+
+state 5
+
+   13 command: FOR . WORD IN list_of_queris BEGIN_T commands END_T
+
+    WORD  shift, and go to state 20
+
+
+state 6
+
+   15 assing_command: WORD . EQUAL EXEC WORD
+   16               | WORD . EQUAL WORD set_operator WORD
+
+    EQUAL  shift, and go to state 21
+
+
+state 7
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 22
+
+
+state 8
+
+    1 program: declarations . commands
+    2        | declarations .  [$end]
+    5 declarations: declarations . declaration
+    6 declaration: . QUERY WORD EQUAL query SEMICOLON
+    7            | . QUERY WORD EQUAL list_of_queris SEMICOLON
+    8            | . RESULT_OF_QUERY WORD SEMICOLON
+    9 commands: . command
+   10         | . commands command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    QUERY            shift, and go to state 1
+    RESULT_OF_QUERY  shift, and go to state 2
+    EXEC             shift, and go to state 3
+    IF               shift, and go to state 4
+    FOR              shift, and go to state 5
+    WORD             shift, and go to state 6
+
+    $default  reduce using rule 2 (program)
+
+    declaration     go to state 23
+    commands        go to state 24
+    command         go to state 11
+    assing_command  go to state 12
+
+
+state 9
+
+    4 declarations: declaration .
+
+    $default  reduce using rule 4 (declarations)
+
+
+state 10
+
+    3 program: commands .  [$end]
+   10 commands: commands . command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC  shift, and go to state 3
+    IF    shift, and go to state 4
+    FOR   shift, and go to state 5
+    WORD  shift, and go to state 6
+
+    $default  reduce using rule 3 (program)
+
+    command         go to state 25
+    assing_command  go to state 12
+
+
+state 11
+
+    9 commands: command .
+
+    $default  reduce using rule 9 (commands)
+
+
+state 12
+
+   14 command: assing_command . SEMICOLON
+
+    SEMICOLON  shift, and go to state 26
+
+
+state 13
+
+    6 declaration: QUERY WORD . EQUAL query SEMICOLON
+    7            | QUERY WORD . EQUAL list_of_queris SEMICOLON
+
+    EQUAL  shift, and go to state 27
+
+
+state 14
+
+    8 declaration: RESULT_OF_QUERY WORD . SEMICOLON
+
+    SEMICOLON  shift, and go to state 28
+
+
+state 15
+
+   11 command: EXEC WORD . SEMICOLON
+
+    SEMICOLON  shift, and go to state 29
+
+
+state 16
+
+   17 condition: EMPTY . LPAREN WORD RPAREN
+
+    LPAREN  shift, and go to state 30
+
+
+state 17
+
+   19 condition: NOT_EMPTY . LPAREN WORD RPAREN
+
+    LPAREN  shift, and go to state 31
+
+
+state 18
+
+   18 condition: URL_EXISTS . LPAREN WORD COMMA STRING RPAREN
+
+    LPAREN  shift, and go to state 32
+
+
+state 19
+
+   12 command: IF condition . BEGIN_T commands END_T
+
+    BEGIN_T  shift, and go to state 33
+
+
+state 20
+
+   13 command: FOR WORD . IN list_of_queris BEGIN_T commands END_T
+
+    IN  shift, and go to state 34
+
+
+state 21
+
+   15 assing_command: WORD EQUAL . EXEC WORD
+   16               | WORD EQUAL . WORD set_operator WORD
+
+    EXEC  shift, and go to state 35
+    WORD  shift, and go to state 36
+
+
+state 22
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 23
+
+    5 declarations: declarations declaration .
+
+    $default  reduce using rule 5 (declarations)
+
+
+state 24
+
+    1 program: declarations commands .  [$end]
+   10 commands: commands . command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC  shift, and go to state 3
+    IF    shift, and go to state 4
+    FOR   shift, and go to state 5
+    WORD  shift, and go to state 6
+
+    $default  reduce using rule 1 (program)
+
+    command         go to state 25
+    assing_command  go to state 12
+
+
+state 25
+
+   10 commands: commands command .
+
+    $default  reduce using rule 10 (commands)
+
+
+state 26
+
+   14 command: assing_command SEMICOLON .
+
+    $default  reduce using rule 14 (command)
+
+
+state 27
+
+    6 declaration: QUERY WORD EQUAL . query SEMICOLON
+    7            | QUERY WORD EQUAL . list_of_queris SEMICOLON
+   20 list_of_queris: . LBRACK query_list RBRACK
+   23 query: . LT terms RT
+
+    LT      shift, and go to state 37
+    LBRACK  shift, and go to state 38
+
+    list_of_queris  go to state 39
+    query           go to state 40
+
+
+state 28
+
+    8 declaration: RESULT_OF_QUERY WORD SEMICOLON .
+
+    $default  reduce using rule 8 (declaration)
+
+
+state 29
+
+   11 command: EXEC WORD SEMICOLON .
+
+    $default  reduce using rule 11 (command)
+
+
+state 30
+
+   17 condition: EMPTY LPAREN . WORD RPAREN
+
+    WORD  shift, and go to state 41
+
+
+state 31
+
+   19 condition: NOT_EMPTY LPAREN . WORD RPAREN
+
+    WORD  shift, and go to state 42
+
+
+state 32
+
+   18 condition: URL_EXISTS LPAREN . WORD COMMA STRING RPAREN
+
+    WORD  shift, and go to state 43
+
+
+state 33
+
+    9 commands: . command
+   10         | . commands command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   12        | IF condition BEGIN_T . commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC  shift, and go to state 3
+    IF    shift, and go to state 4
+    FOR   shift, and go to state 5
+    WORD  shift, and go to state 6
+
+    commands        go to state 44
+    command         go to state 11
+    assing_command  go to state 12
+
+
+state 34
+
+   13 command: FOR WORD IN . list_of_queris BEGIN_T commands END_T
+   20 list_of_queris: . LBRACK query_list RBRACK
+
+    LBRACK  shift, and go to state 38
+
+    list_of_queris  go to state 45
+
+
+state 35
+
+   15 assing_command: WORD EQUAL EXEC . WORD
+
+    WORD  shift, and go to state 46
+
+
+state 36
+
+   16 assing_command: WORD EQUAL WORD . set_operator WORD
+   34 set_operator: . PLUSPLUS
+   35             | . MINUSMINUS
+   36             | . STARSTAR
+
+    PLUSPLUS    shift, and go to state 47
+    MINUSMINUS  shift, and go to state 48
+    STARSTAR    shift, and go to state 49
+
+    set_operator  go to state 50
+
+
+state 37
+
+   23 query: LT . terms RT
+   24 terms: . term
+   25      | . terms term
+   26 term: . directive
+   27     | . WORD
+   28     | . STRING
+   29     | . operator term
+   30     | . term PIPE term
+   31 operator: . PLUS
+   32         | . MINUS
+   33         | . STAR
+   37 directive: . WORD COLON VALUE
+
+    PLUS    shift, and go to state 51
+    MINUS   shift, and go to state 52
+    STAR    shift, and go to state 53
+    WORD    shift, and go to state 54
+    STRING  shift, and go to state 55
+
+    terms      go to state 56
+    term       go to state 57
+    operator   go to state 58
+    directive  go to state 59
+
+
+state 38
+
+   20 list_of_queris: LBRACK . query_list RBRACK
+   21 query_list: . query
+   22           | . query_list COMMA query
+   23 query: . LT terms RT
+
+    LT  shift, and go to state 37
+
+    query_list  go to state 60
+    query       go to state 61
+
+
+state 39
+
+    7 declaration: QUERY WORD EQUAL list_of_queris . SEMICOLON
+
+    SEMICOLON  shift, and go to state 62
+
+
+state 40
+
+    6 declaration: QUERY WORD EQUAL query . SEMICOLON
+
+    SEMICOLON  shift, and go to state 63
+
+
+state 41
+
+   17 condition: EMPTY LPAREN WORD . RPAREN
+
+    RPAREN  shift, and go to state 64
+
+
+state 42
+
+   19 condition: NOT_EMPTY LPAREN WORD . RPAREN
+
+    RPAREN  shift, and go to state 65
+
+
+state 43
+
+   18 condition: URL_EXISTS LPAREN WORD . COMMA STRING RPAREN
+
+    COMMA  shift, and go to state 66
+
+
+state 44
+
+   10 commands: commands . command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   12        | IF condition BEGIN_T commands . END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC   shift, and go to state 3
+    IF     shift, and go to state 4
+    FOR    shift, and go to state 5
+    END_T  shift, and go to state 67
+    WORD   shift, and go to state 6
+
+    command         go to state 25
+    assing_command  go to state 12
+
+
+state 45
+
+   13 command: FOR WORD IN list_of_queris . BEGIN_T commands END_T
+
+    BEGIN_T  shift, and go to state 68
+
+
+state 46
+
+   15 assing_command: WORD EQUAL EXEC WORD .
+
+    $default  reduce using rule 15 (assing_command)
+
+
+state 47
+
+   34 set_operator: PLUSPLUS .
+
+    $default  reduce using rule 34 (set_operator)
+
+
+state 48
+
+   35 set_operator: MINUSMINUS .
+
+    $default  reduce using rule 35 (set_operator)
+
+
+state 49
+
+   36 set_operator: STARSTAR .
+
+    $default  reduce using rule 36 (set_operator)
+
+
+state 50
+
+   16 assing_command: WORD EQUAL WORD set_operator . WORD
+
+    WORD  shift, and go to state 69
+
+
+state 51
+
+   31 operator: PLUS .
+
+    $default  reduce using rule 31 (operator)
+
+
+state 52
+
+   32 operator: MINUS .
+
+    $default  reduce using rule 32 (operator)
+
+
+state 53
+
+   33 operator: STAR .
+
+    $default  reduce using rule 33 (operator)
+
+
+state 54
+
+   27 term: WORD .  [PLUS, MINUS, STAR, PIPE, RT, WORD, STRING]
+   37 directive: WORD . COLON VALUE
+
+    COLON  shift, and go to state 70
+
+    $default  reduce using rule 27 (term)
+
+
+state 55
+
+   28 term: STRING .
+
+    $default  reduce using rule 28 (term)
+
+
+state 56
+
+   23 query: LT terms . RT
+   25 terms: terms . term
+   26 term: . directive
+   27     | . WORD
+   28     | . STRING
+   29     | . operator term
+   30     | . term PIPE term
+   31 operator: . PLUS
+   32         | . MINUS
+   33         | . STAR
+   37 directive: . WORD COLON VALUE
+
+    PLUS    shift, and go to state 51
+    MINUS   shift, and go to state 52
+    STAR    shift, and go to state 53
+    RT      shift, and go to state 71
+    WORD    shift, and go to state 54
+    STRING  shift, and go to state 55
+
+    term       go to state 72
+    operator   go to state 58
+    directive  go to state 59
+
+
+state 57
+
+   24 terms: term .  [PLUS, MINUS, STAR, RT, WORD, STRING]
+   30 term: term . PIPE term
+
+    PIPE  shift, and go to state 73
+
+    $default  reduce using rule 24 (terms)
+
+
+state 58
+
+   26 term: . directive
+   27     | . WORD
+   28     | . STRING
+   29     | . operator term
+   29     | operator . term
+   30     | . term PIPE term
+   31 operator: . PLUS
+   32         | . MINUS
+   33         | . STAR
+   37 directive: . WORD COLON VALUE
+
+    PLUS    shift, and go to state 51
+    MINUS   shift, and go to state 52
+    STAR    shift, and go to state 53
+    WORD    shift, and go to state 54
+    STRING  shift, and go to state 55
+
+    term       go to state 74
+    operator   go to state 58
+    directive  go to state 59
+
+
+state 59
+
+   26 term: directive .
+
+    $default  reduce using rule 26 (term)
+
+
+state 60
+
+   20 list_of_queris: LBRACK query_list . RBRACK
+   22 query_list: query_list . COMMA query
+
+    RBRACK  shift, and go to state 75
+    COMMA   shift, and go to state 76
+
+
+state 61
+
+   21 query_list: query .
+
+    $default  reduce using rule 21 (query_list)
+
+
+state 62
+
+    7 declaration: QUERY WORD EQUAL list_of_queris SEMICOLON .
+
+    $default  reduce using rule 7 (declaration)
+
+
+state 63
+
+    6 declaration: QUERY WORD EQUAL query SEMICOLON .
+
+    $default  reduce using rule 6 (declaration)
+
+
+state 64
+
+   17 condition: EMPTY LPAREN WORD RPAREN .
+
+    $default  reduce using rule 17 (condition)
+
+
+state 65
+
+   19 condition: NOT_EMPTY LPAREN WORD RPAREN .
+
+    $default  reduce using rule 19 (condition)
+
+
+state 66
+
+   18 condition: URL_EXISTS LPAREN WORD COMMA . STRING RPAREN
+
+    STRING  shift, and go to state 77
+
+
+state 67
+
+   12 command: IF condition BEGIN_T commands END_T .
+
+    $default  reduce using rule 12 (command)
+
+
+state 68
+
+    9 commands: . command
+   10         | . commands command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   13        | FOR WORD IN list_of_queris BEGIN_T . commands END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC  shift, and go to state 3
+    IF    shift, and go to state 4
+    FOR   shift, and go to state 5
+    WORD  shift, and go to state 6
+
+    commands        go to state 78
+    command         go to state 11
+    assing_command  go to state 12
+
+
+state 69
+
+   16 assing_command: WORD EQUAL WORD set_operator WORD .
+
+    $default  reduce using rule 16 (assing_command)
+
+
+state 70
+
+   37 directive: WORD COLON . VALUE
+   38 VALUE: . WORD
+   39      | . STRING
+
+    WORD    shift, and go to state 79
+    STRING  shift, and go to state 80
+
+    VALUE  go to state 81
+
+
+state 71
+
+   23 query: LT terms RT .
+
+    $default  reduce using rule 23 (query)
+
+
+state 72
+
+   25 terms: terms term .  [PLUS, MINUS, STAR, RT, WORD, STRING]
+   30 term: term . PIPE term
+
+    PIPE  shift, and go to state 73
+
+    $default  reduce using rule 25 (terms)
+
+
+state 73
+
+   26 term: . directive
+   27     | . WORD
+   28     | . STRING
+   29     | . operator term
+   30     | . term PIPE term
+   30     | term PIPE . term
+   31 operator: . PLUS
+   32         | . MINUS
+   33         | . STAR
+   37 directive: . WORD COLON VALUE
+
+    PLUS    shift, and go to state 51
+    MINUS   shift, and go to state 52
+    STAR    shift, and go to state 53
+    WORD    shift, and go to state 54
+    STRING  shift, and go to state 55
+
+    term       go to state 82
+    operator   go to state 58
+    directive  go to state 59
+
+
+state 74
+
+   29 term: operator term .  [PLUS, MINUS, STAR, PIPE, RT, WORD, STRING]
+   30     | term . PIPE term
+
+    PIPE  shift, and go to state 73
+
+    PIPE      [reduce using rule 29 (term)]
+    $default  reduce using rule 29 (term)
+
+
+state 75
+
+   20 list_of_queris: LBRACK query_list RBRACK .
+
+    $default  reduce using rule 20 (list_of_queris)
+
+
+state 76
+
+   22 query_list: query_list COMMA . query
+   23 query: . LT terms RT
+
+    LT  shift, and go to state 37
+
+    query  go to state 83
+
+
+state 77
+
+   18 condition: URL_EXISTS LPAREN WORD COMMA STRING . RPAREN
+
+    RPAREN  shift, and go to state 84
+
+
+state 78
+
+   10 commands: commands . command
+   11 command: . EXEC WORD SEMICOLON
+   12        | . IF condition BEGIN_T commands END_T
+   13        | . FOR WORD IN list_of_queris BEGIN_T commands END_T
+   13        | FOR WORD IN list_of_queris BEGIN_T commands . END_T
+   14        | . assing_command SEMICOLON
+   15 assing_command: . WORD EQUAL EXEC WORD
+   16               | . WORD EQUAL WORD set_operator WORD
+
+    EXEC   shift, and go to state 3
+    IF     shift, and go to state 4
+    FOR    shift, and go to state 5
+    END_T  shift, and go to state 85
+    WORD   shift, and go to state 6
+
+    command         go to state 25
+    assing_command  go to state 12
+
+
+state 79
+
+   38 VALUE: WORD .
+
+    $default  reduce using rule 38 (VALUE)
+
+
+state 80
+
+   39 VALUE: STRING .
+
+    $default  reduce using rule 39 (VALUE)
+
+
+state 81
+
+   37 directive: WORD COLON VALUE .
+
+    $default  reduce using rule 37 (directive)
+
+
+state 82
+
+   30 term: term . PIPE term
+   30     | term PIPE term .  [PLUS, MINUS, STAR, PIPE, RT, WORD, STRING]
+
+    $default  reduce using rule 30 (term)
+
+    Conflict between rule 30 and token PIPE resolved as reduce (%left PIPE).
+
+
+state 83
+
+   22 query_list: query_list COMMA query .
+
+    $default  reduce using rule 22 (query_list)
+
+
+state 84
+
+   18 condition: URL_EXISTS LPAREN WORD COMMA STRING RPAREN .
+
+    $default  reduce using rule 18 (condition)
+
+
+state 85
+
+   13 command: FOR WORD IN list_of_queris BEGIN_T commands END_T .
+
+    $default  reduce using rule 13 (command)
