@@ -74,6 +74,97 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef enum {
+    AST_PROGRAM,
+    AST_DECLARATIONS,
+    AST_COMMANDS,
+    AST_QUERY_DECL,
+    AST_RESULT_DECL,
+    AST_QUERY_LIST_DECL,
+    AST_EXEC,
+    AST_IF,
+    AST_FOR,
+    AST_ASSIGN,
+    AST_QUERY,
+    AST_QUERY_LIST,
+    AST_OR,
+    AST_JUXTAPOSITION,
+    AST_TERM,
+    AST_OPERATOR,
+    AST_SET_OPERATOR,
+    AST_DIRECTIVE,
+    AST_VALUE,
+    AST_CONDITION
+} ASTNodeType;
+
+typedef struct ASTNode{
+    ASTNodeType type;
+    char *value;
+    struct ASTNode **children;
+    int child_count;
+}ASTNode;
+
+ASTNode* new_ast_node(ASTNodeType type, const char* value){
+    ASTNode* node = malloc(sizeof(ASTNode));
+    node->type = type;
+    node->value = value ? strdup(value) : NULL;
+    node->children = NULL;
+    node->child_count = 0;
+    return node;
+}
+void add_child(ASTNode* parent, ASTNode* child){
+    parent->children = realloc(parent->children, sizeof(ASTNode*) * (parent->child_count+1));
+    parent->children[parent->child_count++] = child;
+
+}
+
+const char* ast_type_name(ASTNodeType type) {
+    switch(type) {
+        case AST_PROGRAM: return "AST_PROGRAM";
+        case AST_DECLARATIONS: return "AST_DECLARATIONS";
+        case AST_COMMANDS: return "AST_COMMANDS";
+        case AST_QUERY_DECL: return "AST_QUERY_DECL";
+        case AST_QUERY_LIST_DECL: return "AST_QUERY_LIST_DECL";
+        case AST_RESULT_DECL: return "AST_RESULT_DECL";
+        case AST_EXEC: return "AST_EXEC";
+        case AST_IF: return "AST_IF";
+        case AST_FOR: return "AST_FOR";
+        case AST_ASSIGN: return "AST_ASSIGN";
+        case AST_QUERY: return "AST_QUERY";
+        case AST_QUERY_LIST: return "AST_QUERY_LIST";
+        case AST_OR: return "AST_OR";
+        case AST_JUXTAPOSITION: return "AST_JUXTAPOSITION";
+        case AST_TERM: return "AST_TERM";
+        case AST_DIRECTIVE: return "AST_DIRECTIVE";
+        case AST_VALUE: return "AST_VALUE";
+        case AST_SET_OPERATOR: return "AST_SET_OPERATOR";
+        case AST_CONDITION: return "AST_CONDITION";
+        default: return "UNKNOWN";
+    }
+}
+
+void print_ast(ASTNode* node, int indent) {
+    if(!node) return;
+    int i; // deklaracija promenljive van for petlje
+    for(i = 0; i < indent; i++) printf("  ");
+    printf("%s: %s\n", ast_type_name(node->type), node->value ? node->value : "-");
+    for(i = 0; i < node->child_count; i++) {
+        print_ast(node->children[i], indent+1);
+    }
+}
+void free_ast(ASTNode* node) {
+    if(!node) return;
+    int i;  // deklaracija van for petlje
+    for(i = 0; i < node->child_count; i++) {
+        free_ast(node->children[i]);
+    }
+    free(node->children);
+    if(node->value) free(node->value);
+    free(node);
+}
+
+
+
 void yyerror(const char *s);
 int yylex(void);//poziva lekser da dobije sledeci token
 
@@ -84,9 +175,12 @@ void print_token(const char* name, const char* value) {//samo stampa
         printf("Parser token: %s\n", name);
 }
 
+ASTNode* root;
+
+
 
 /* Line 189 of yacc.c  */
-#line 90 "gql.tab.c"
+#line 184 "gql.tab.c"
 
 /* Enabling traces.  */
 #ifndef YYDEBUG
@@ -153,14 +247,15 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 17 "gql.y"
+#line 111 "gql.y"
 
     char* str;
+    struct ASTNode* node;
 
 
 
 /* Line 214 of yacc.c  */
-#line 164 "gql.tab.c"
+#line 259 "gql.tab.c"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
@@ -172,7 +267,7 @@ typedef union YYSTYPE
 
 
 /* Line 264 of yacc.c  */
-#line 176 "gql.tab.c"
+#line 271 "gql.tab.c"
 
 #ifdef short
 # undef short
@@ -387,16 +482,16 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  24
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   106
+#define YYLAST   95
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  33
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  17
+#define YYNNTS  18
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  41
+#define YYNRULES  42
 /* YYNRULES -- Number of states.  */
-#define YYNSTATES  88
+#define YYNSTATES  89
 
 /* YYTRANSLATE(YYLEX) -- Bison symbol number corresponding to YYLEX.  */
 #define YYUNDEFTOK  2
@@ -446,9 +541,9 @@ static const yytype_uint8 yyprhs[] =
 {
        0,     0,     3,     6,     8,    10,    12,    15,    21,    27,
       31,    33,    36,    40,    46,    54,    57,    60,    65,    71,
-      76,    83,    88,    92,    94,    98,   102,   104,   107,   111,
-     113,   116,   118,   120,   122,   124,   126,   128,   130,   132,
-     136,   138
+      76,    83,    88,    92,    94,    98,   102,   104,   108,   110,
+     113,   115,   118,   120,   122,   124,   126,   128,   130,   132,
+     134,   138,   140
 };
 
 /* YYRHS -- A `-1'-separated list of the rules' RHS.  */
@@ -459,25 +554,26 @@ static const yytype_int8 yyrhs[] =
       -1,     3,    31,    29,    41,    28,    -1,     4,    31,    28,
       -1,    38,    -1,    37,    38,    -1,     5,    31,    28,    -1,
        6,    40,     8,    37,     9,    -1,     7,    31,    10,    41,
-       8,    37,     9,    -1,    39,    28,    -1,    48,    28,    -1,
-      31,    29,     5,    31,    -1,    31,    29,    31,    47,    31,
+       8,    37,     9,    -1,    39,    28,    -1,    49,    28,    -1,
+      31,    29,     5,    31,    -1,    31,    29,    31,    48,    31,
       -1,    11,    25,    31,    26,    -1,    13,    25,    31,    27,
       32,    26,    -1,    12,    25,    31,    26,    -1,    23,    42,
       24,    -1,    43,    -1,    42,    27,    43,    -1,    21,    44,
-      22,    -1,    45,    -1,    44,    45,    -1,    44,    17,    45,
-      -1,    48,    -1,    46,    45,    -1,    31,    -1,    32,    -1,
-      14,    -1,    15,    -1,    16,    -1,    18,    -1,    19,    -1,
-      20,    -1,    31,    30,    49,    -1,    31,    -1,    32,    -1
+      22,    -1,    45,    -1,    44,    17,    45,    -1,    46,    -1,
+      45,    46,    -1,    49,    -1,    47,    46,    -1,    31,    -1,
+      32,    -1,    14,    -1,    15,    -1,    16,    -1,    18,    -1,
+      19,    -1,    20,    -1,    31,    30,    50,    -1,    31,    -1,
+      32,    -1
 };
 
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
-static const yytype_uint8 yyrline[] =
+static const yytype_uint16 yyrline[] =
 {
-       0,    35,    35,    36,    37,    41,    42,    46,    48,    50,
-      55,    56,    60,    62,    64,    66,    67,    71,    73,    78,
-      80,    82,    87,    92,    93,    98,   103,   104,   105,   109,
-     111,   113,   115,   120,   121,   122,   126,   127,   128,   132,
-     137,   139
+       0,   131,   131,   138,   144,   155,   160,   168,   174,   180,
+     188,   193,   201,   206,   213,   220,   224,   231,   237,   247,
+     252,   258,   266,   274,   280,   288,   297,   301,   310,   311,
+     319,   323,   328,   332,   339,   340,   341,   345,   346,   347,
+     351,   360,   362
 };
 #endif
 
@@ -492,8 +588,8 @@ static const char *const yytname[] =
   "LT", "RT", "LBRACK", "RBRACK", "LPAREN", "RPAREN", "COMMA", "SEMICOLON",
   "EQUAL", "COLON", "WORD", "STRING", "$accept", "program", "declarations",
   "declaration", "commands", "command", "assign_command", "condition",
-  "list_of_queries", "query_list", "query", "terms", "term", "operator",
-  "set_operator", "directive", "VALUE", 0
+  "list_of_queries", "query_list", "query", "terms", "juxtaposition",
+  "term", "operator", "set_operator", "directive", "VALUE", 0
 };
 #endif
 
@@ -514,9 +610,9 @@ static const yytype_uint8 yyr1[] =
 {
        0,    33,    34,    34,    34,    35,    35,    36,    36,    36,
       37,    37,    38,    38,    38,    38,    38,    39,    39,    40,
-      40,    40,    41,    42,    42,    43,    44,    44,    44,    45,
-      45,    45,    45,    46,    46,    46,    47,    47,    47,    48,
-      49,    49
+      40,    40,    41,    42,    42,    43,    44,    44,    45,    45,
+      46,    46,    46,    46,    47,    47,    47,    48,    48,    48,
+      49,    50,    50
 };
 
 /* YYR2[YYN] -- Number of symbols composing right hand side of rule YYN.  */
@@ -524,9 +620,9 @@ static const yytype_uint8 yyr2[] =
 {
        0,     2,     2,     1,     1,     1,     2,     5,     5,     3,
        1,     2,     3,     5,     7,     2,     2,     4,     5,     4,
-       6,     4,     3,     1,     3,     3,     1,     2,     3,     1,
-       2,     1,     1,     1,     1,     1,     1,     1,     1,     3,
-       1,     1
+       6,     4,     3,     1,     3,     3,     1,     3,     1,     2,
+       1,     2,     1,     1,     1,     1,     1,     1,     1,     1,
+       3,     1,     1
 };
 
 /* YYDEFACT[STATE-NAME] -- Default rule to reduce with in state
@@ -538,41 +634,41 @@ static const yytype_uint8 yydefact[] =
        4,    10,     0,     0,     0,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     1,     6,     2,    11,    15,    16,
        0,     9,    12,     0,     0,     0,     0,     0,     0,     0,
-      40,    41,    39,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,    17,    36,    37,    38,     0,    33,    34,    35,
-      31,    32,     0,    26,     0,    29,     0,    23,     8,     7,
-      19,    21,     0,    13,     0,    18,     0,    25,    27,    30,
-      22,     0,     0,     0,    28,    24,    20,    14
+      41,    42,    40,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,    17,    37,    38,    39,     0,    34,    35,    36,
+      32,    33,     0,    26,    28,     0,    30,     0,    23,     8,
+       7,    19,    21,     0,    13,     0,    18,     0,    25,    29,
+      31,    22,     0,     0,     0,    27,    24,    20,    14
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-      -1,     7,     8,     9,    10,    11,    12,    20,    45,    66,
-      46,    62,    63,    64,    56,    13,    42
+      -1,     7,     8,     9,    10,    11,    12,    20,    45,    67,
+      46,    62,    63,    64,    65,    56,    13,    42
 };
 
 /* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
    STATE-NUM.  */
-#define YYPACT_NINF -43
+#define YYPACT_NINF -42
 static const yytype_int8 yypact[] =
 {
-       1,     3,     6,    32,    42,    33,   -15,    41,     1,   -43,
-      20,   -43,    40,    43,    45,    44,    47,    51,    52,    53,
-      61,    60,     7,    28,   -43,   -43,    20,   -43,   -43,   -43,
-      10,   -43,   -43,    48,    49,    50,    20,    59,    54,    38,
-     -43,   -43,   -43,    34,    62,    56,    58,    63,    64,    65,
-       4,    79,   -43,   -43,   -43,   -43,    57,   -43,   -43,   -43,
-      66,   -43,    30,   -43,    34,   -43,    -4,   -43,   -43,   -43,
-     -43,   -43,    67,   -43,    20,   -43,    34,   -43,   -43,   -43,
-     -43,    62,    68,    12,   -43,   -43,   -43,   -43
+       2,   -28,   -21,   -17,    41,    -8,    40,    45,     2,   -42,
+      20,   -42,     3,    10,    29,    13,    32,    42,    46,    47,
+      58,    63,    15,    31,   -42,   -42,    20,   -42,   -42,   -42,
+      38,   -42,   -42,    44,    48,    49,    20,    53,    50,    37,
+     -42,   -42,   -42,    33,    56,    54,    55,    52,    59,    57,
+       6,    78,   -42,   -42,   -42,   -42,    60,   -42,   -42,   -42,
+      62,   -42,    17,    33,   -42,    33,   -42,     8,   -42,   -42,
+     -42,   -42,   -42,    61,   -42,    20,   -42,    33,   -42,   -42,
+     -42,   -42,    56,    64,    12,    33,   -42,   -42,   -42
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -43,   -43,   -43,    83,    -7,   -10,   -43,   -43,    69,   -43,
-     -42,   -43,   -34,   -43,   -43,   -40,   -43
+     -42,   -42,   -42,    79,    -7,   -10,   -42,   -42,    51,   -42,
+     -40,   -42,    18,   -35,   -42,   -42,   -41,   -42
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]].  What to do in state STATE-NUM.  If
@@ -582,32 +678,30 @@ static const yytype_int8 yypgoto[] =
 #define YYTABLE_NINF -1
 static const yytype_uint8 yytable[] =
 {
-      27,    26,    67,    65,     1,     2,     3,     4,     5,     3,
-       4,     5,    38,    73,    22,    23,    27,     3,     4,     5,
-      80,    87,    65,    81,    65,     3,     4,     5,    78,    50,
-      79,    43,     6,    44,    14,     6,    65,    15,    39,    85,
-      27,    24,    84,     6,    57,    58,    59,    76,    57,    58,
-      59,     6,    77,    17,    18,    19,    53,    54,    55,    40,
-      41,    60,    61,    16,    21,    60,    61,    83,    28,    36,
-      37,    29,    31,    27,    30,    32,    33,    34,    35,    47,
-      48,    49,    44,    43,    68,    52,    69,    74,    75,    70,
-      71,    25,    72,     0,    86,     0,    23,     0,     0,    82,
-       0,     0,     0,     0,     0,     0,    51
+      27,    26,    66,    14,    68,     1,     2,     3,     4,     5,
+      15,     3,     4,     5,    16,    74,    27,     3,     4,     5,
+      38,    88,    66,    21,    66,     3,     4,     5,    79,    50,
+      80,    28,    81,     6,    77,    82,    66,     6,    29,    78,
+      27,    31,    86,     6,    66,    24,    39,    57,    58,    59,
+      79,     6,    17,    18,    19,    53,    54,    55,    30,    43,
+      32,    44,    40,    41,    60,    61,    36,    33,    84,    22,
+      23,    34,    35,    37,    27,    47,    44,    43,    71,    48,
+      49,    52,    69,    70,    73,    72,    75,    25,    51,     0,
+      87,    76,    23,    83,     0,    85
 };
 
 static const yytype_int8 yycheck[] =
 {
-      10,     8,    44,    43,     3,     4,     5,     6,     7,     5,
-       6,     7,     5,     9,    29,    30,    26,     5,     6,     7,
-      24,     9,    62,    27,    64,     5,     6,     7,    62,    36,
-      64,    21,    31,    23,    31,    31,    76,    31,    31,    81,
-      50,     0,    76,    31,    14,    15,    16,    17,    14,    15,
-      16,    31,    22,    11,    12,    13,    18,    19,    20,    31,
-      32,    31,    32,    31,    31,    31,    32,    74,    28,     8,
-      10,    28,    28,    83,    29,    28,    25,    25,    25,    31,
-      31,    31,    23,    21,    28,    31,    28,     8,    31,    26,
-      26,     8,    27,    -1,    26,    -1,    30,    -1,    -1,    32,
-      -1,    -1,    -1,    -1,    -1,    -1,    37
+      10,     8,    43,    31,    44,     3,     4,     5,     6,     7,
+      31,     5,     6,     7,    31,     9,    26,     5,     6,     7,
+       5,     9,    63,    31,    65,     5,     6,     7,    63,    36,
+      65,    28,    24,    31,    17,    27,    77,    31,    28,    22,
+      50,    28,    82,    31,    85,     0,    31,    14,    15,    16,
+      85,    31,    11,    12,    13,    18,    19,    20,    29,    21,
+      28,    23,    31,    32,    31,    32,     8,    25,    75,    29,
+      30,    25,    25,    10,    84,    31,    23,    21,    26,    31,
+      31,    31,    28,    28,    27,    26,     8,     8,    37,    -1,
+      26,    31,    30,    32,    -1,    77
 };
 
 /* YYSTOS[STATE-NUM] -- The (internal number of the) accessing
@@ -615,14 +709,14 @@ static const yytype_int8 yycheck[] =
 static const yytype_uint8 yystos[] =
 {
        0,     3,     4,     5,     6,     7,    31,    34,    35,    36,
-      37,    38,    39,    48,    31,    31,    31,    11,    12,    13,
+      37,    38,    39,    49,    31,    31,    31,    11,    12,    13,
       40,    31,    29,    30,     0,    36,    37,    38,    28,    28,
       29,    28,    28,    25,    25,    25,     8,    10,     5,    31,
-      31,    32,    49,    21,    23,    41,    43,    31,    31,    31,
-      37,    41,    31,    18,    19,    20,    47,    14,    15,    16,
-      31,    32,    44,    45,    46,    48,    42,    43,    28,    28,
-      26,    26,    27,     9,     8,    31,    17,    22,    45,    45,
-      24,    27,    32,    37,    45,    43,    26,     9
+      31,    32,    50,    21,    23,    41,    43,    31,    31,    31,
+      37,    41,    31,    18,    19,    20,    48,    14,    15,    16,
+      31,    32,    44,    45,    46,    47,    49,    42,    43,    28,
+      28,    26,    26,    27,     9,     8,    31,    17,    22,    46,
+      46,    24,    27,    32,    37,    45,    43,    26,     9
 };
 
 #define yyerrok		(yyerrstatus = 0)
@@ -1433,157 +1527,364 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-        case 7:
+        case 2:
 
 /* Line 1455 of yacc.c  */
-#line 47 "gql.y"
-    { print_token("QUERY", (yyvsp[(2) - (5)].str)); ;}
+#line 132 "gql.y"
+    {
+            root = new_ast_node(AST_PROGRAM, NULL); // Inicijalizacija root čvora
+            add_child(root, (yyvsp[(1) - (2)].node));
+            add_child(root, (yyvsp[(2) - (2)].node));
+            (yyval.node) = root; // vraćamo root kao rezultat pravila
+        ;}
+    break;
+
+  case 3:
+
+/* Line 1455 of yacc.c  */
+#line 139 "gql.y"
+    {
+            root = new_ast_node(AST_PROGRAM, NULL);
+            add_child(root, (yyvsp[(1) - (1)].node));
+            (yyval.node) = root;
+        ;}
+    break;
+
+  case 4:
+
+/* Line 1455 of yacc.c  */
+#line 145 "gql.y"
+    {
+            root = new_ast_node(AST_PROGRAM, NULL);
+            add_child(root, (yyvsp[(1) - (1)].node));
+            (yyval.node) = root;
+        ;}
+    break;
+
+  case 5:
+
+/* Line 1455 of yacc.c  */
+#line 156 "gql.y"
+    {
+            (yyval.node) = new_ast_node(AST_DECLARATIONS,NULL);
+            add_child((yyval.node), (yyvsp[(1) - (1)].node));
+        ;}
+    break;
+
+  case 6:
+
+/* Line 1455 of yacc.c  */
+#line 161 "gql.y"
+    {
+            add_child((yyvsp[(1) - (2)].node), (yyvsp[(2) - (2)].node));
+            (yyval.node) = (yyvsp[(1) - (2)].node);
+        ;}
+    break;
+
+  case 7:
+
+/* Line 1455 of yacc.c  */
+#line 169 "gql.y"
+    {
+            print_token("QUERY", (yyvsp[(2) - (5)].str));
+            (yyval.node) = new_ast_node(AST_QUERY_DECL, (yyvsp[(2) - (5)].str));
+            add_child((yyval.node), (yyvsp[(4) - (5)].node));
+        ;}
     break;
 
   case 8:
 
 /* Line 1455 of yacc.c  */
-#line 49 "gql.y"
-    { print_token("QUERY_LIST", (yyvsp[(2) - (5)].str)); ;}
+#line 175 "gql.y"
+    { 
+            print_token("QUERY_LIST", (yyvsp[(2) - (5)].str)); 
+            (yyval.node) = new_ast_node(AST_QUERY_DECL, (yyvsp[(2) - (5)].str));
+            add_child((yyval.node), (yyvsp[(4) - (5)].node));
+        ;}
     break;
 
   case 9:
 
 /* Line 1455 of yacc.c  */
-#line 51 "gql.y"
-    { print_token("RESULT_OF_QUERY", (yyvsp[(2) - (3)].str)); ;}
+#line 181 "gql.y"
+    { 
+            print_token("RESULT_OF_QUERY", (yyvsp[(2) - (3)].str)); 
+            (yyval.node) = new_ast_node(AST_RESULT_DECL, (yyvsp[(2) - (3)].str));
+        ;}
+    break;
+
+  case 10:
+
+/* Line 1455 of yacc.c  */
+#line 189 "gql.y"
+    {
+            (yyval.node) = new_ast_node(AST_COMMANDS,NULL);
+            add_child((yyval.node), (yyvsp[(1) - (1)].node));
+        ;}
+    break;
+
+  case 11:
+
+/* Line 1455 of yacc.c  */
+#line 194 "gql.y"
+    {
+            add_child((yyvsp[(1) - (2)].node), (yyvsp[(2) - (2)].node));
+            (yyval.node) = (yyvsp[(1) - (2)].node);
+        ;}
     break;
 
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 61 "gql.y"
-    { print_token("EXEC", (yyvsp[(2) - (3)].str)); ;}
+#line 202 "gql.y"
+    { 
+            print_token("EXEC", (yyvsp[(2) - (3)].str));
+            (yyval.node) = new_ast_node(AST_EXEC,(yyvsp[(2) - (3)].str)); 
+        ;}
     break;
 
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 63 "gql.y"
-    { printf("IF block detected\n"); ;}
+#line 207 "gql.y"
+    { 
+            printf("IF"); 
+            (yyval.node) = new_ast_node(AST_IF,NULL);
+            add_child((yyval.node), (yyvsp[(2) - (5)].node));
+            add_child((yyval.node), (yyvsp[(4) - (5)].node));
+        ;}
     break;
 
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 65 "gql.y"
-    { print_token("FOR", (yyvsp[(2) - (7)].str)); ;}
+#line 214 "gql.y"
+    { 
+            print_token("FOR", (yyvsp[(2) - (7)].str)); 
+            (yyval.node) = new_ast_node(AST_FOR,(yyvsp[(2) - (7)].str));
+            add_child((yyval.node), (yyvsp[(4) - (7)].node));
+            add_child((yyval.node), (yyvsp[(6) - (7)].node));
+        ;}
+    break;
+
+  case 15:
+
+/* Line 1455 of yacc.c  */
+#line 221 "gql.y"
+    {
+            (yyval.node) = (yyvsp[(1) - (2)].node);
+        ;}
+    break;
+
+  case 16:
+
+/* Line 1455 of yacc.c  */
+#line 225 "gql.y"
+    {
+            (yyval.node) = (yyvsp[(1) - (2)].node);
+        ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 72 "gql.y"
-    { print_token("Assign EXEC", (yyvsp[(1) - (4)].str)); (yyval.str) = (yyvsp[(1) - (4)].str); ;}
+#line 232 "gql.y"
+    { 
+            print_token("Assign EXEC", (yyvsp[(1) - (4)].str)); 
+            (yyval.node) = new_ast_node(AST_ASSIGN,(yyvsp[(1) - (4)].str));
+            add_child((yyval.node), new_ast_node(AST_EXEC, (yyvsp[(4) - (4)].str))); 
+        ;}
     break;
 
   case 18:
 
 /* Line 1455 of yacc.c  */
-#line 74 "gql.y"
-    { print_token("Assign SET", (yyvsp[(1) - (5)].str)); (yyval.str) = (yyvsp[(1) - (5)].str); ;}
+#line 238 "gql.y"
+    { 
+            print_token("Assign SET", (yyvsp[(1) - (5)].str)); 
+            (yyval.node) = new_ast_node(AST_ASSIGN,(yyvsp[(1) - (5)].str));
+            add_child((yyval.node), new_ast_node(AST_VALUE, (yyvsp[(3) - (5)].str)));
+            add_child((yyval.node), new_ast_node(AST_VALUE, (yyvsp[(5) - (5)].str))); 
+        ;}
     break;
 
   case 19:
 
 /* Line 1455 of yacc.c  */
-#line 79 "gql.y"
-    { print_token("Condition EMPTY", (yyvsp[(3) - (4)].str)); ;}
+#line 248 "gql.y"
+    { 
+            print_token("Condition EMPTY", (yyvsp[(3) - (4)].str)); 
+            (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(3) - (4)].str));
+        ;}
     break;
 
   case 20:
 
 /* Line 1455 of yacc.c  */
-#line 81 "gql.y"
-    { print_token("Condition URL_EXISTS", (yyvsp[(3) - (6)].str)); ;}
+#line 253 "gql.y"
+    { 
+            print_token("Condition URL_EXISTS", (yyvsp[(3) - (6)].str)); 
+            (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(3) - (6)].str));
+            add_child((yyval.node), new_ast_node(AST_VALUE, (yyvsp[(5) - (6)].str)));
+        ;}
     break;
 
   case 21:
 
 /* Line 1455 of yacc.c  */
-#line 83 "gql.y"
-    { print_token("Condition NOT_EMPTY", (yyvsp[(3) - (4)].str)); ;}
+#line 259 "gql.y"
+    { 
+            print_token("Condition NOT_EMPTY", (yyvsp[(3) - (4)].str));
+            (yyval.node) = new_ast_node(AST_VALUE,(yyvsp[(3) - (4)].str)); 
+        ;}
     break;
 
   case 22:
 
 /* Line 1455 of yacc.c  */
-#line 88 "gql.y"
-    { (yyval.str) = (yyvsp[(2) - (3)].str); ;}
+#line 267 "gql.y"
+    { 
+            (yyval.node) = new_ast_node(AST_QUERY_LIST,NULL);
+            add_child((yyval.node), (yyvsp[(2) - (3)].node));
+        ;}
+    break;
+
+  case 23:
+
+/* Line 1455 of yacc.c  */
+#line 275 "gql.y"
+    {
+           //$$ = new_ast_node(AST_QUERY_LIST,NULL);
+           // add_child($$, $1);
+           (yyval.node) = (yyvsp[(1) - (1)].node);
+        ;}
     break;
 
   case 24:
 
 /* Line 1455 of yacc.c  */
-#line 94 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (3)].str); ;}
+#line 281 "gql.y"
+    { 
+            (yyval.node) = (yyvsp[(1) - (3)].node); 
+            add_child((yyvsp[(1) - (3)].node), (yyvsp[(3) - (3)].node));
+        ;}
     break;
 
   case 25:
 
 /* Line 1455 of yacc.c  */
-#line 99 "gql.y"
-    { printf("Query detected\n"); ;}
+#line 289 "gql.y"
+    { 
+            printf("Query");
+            (yyval.node) = new_ast_node(AST_QUERY,NULL);
+            add_child((yyval.node), (yyvsp[(2) - (3)].node));
+        ;}
+    break;
+
+  case 26:
+
+/* Line 1455 of yacc.c  */
+#line 298 "gql.y"
+    {
+            (yyval.node) = (yyvsp[(1) - (1)].node);
+        ;}
+    break;
+
+  case 27:
+
+/* Line 1455 of yacc.c  */
+#line 302 "gql.y"
+    { 
+            (yyval.node) = new_ast_node(AST_OR, NULL); 
+            add_child((yyval.node), (yyvsp[(1) - (3)].node)); 
+            add_child((yyval.node), (yyvsp[(3) - (3)].node)); 
+        ;}
+    break;
+
+  case 28:
+
+/* Line 1455 of yacc.c  */
+#line 310 "gql.y"
+    { (yyval.node) = (yyvsp[(1) - (1)].node); ;}
     break;
 
   case 29:
 
 /* Line 1455 of yacc.c  */
-#line 110 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (1)].str); ;}
+#line 311 "gql.y"
+    { 
+        (yyval.node) = new_ast_node(AST_JUXTAPOSITION, NULL); 
+        add_child((yyval.node), (yyvsp[(1) - (2)].node)); 
+        add_child((yyval.node), (yyvsp[(2) - (2)].node)); 
+    ;}
     break;
 
   case 30:
 
 /* Line 1455 of yacc.c  */
-#line 112 "gql.y"
-    { (yyval.str) = (yyvsp[(2) - (2)].str); ;}
+#line 320 "gql.y"
+    { 
+            (yyval.node) = (yyvsp[(1) - (1)].node); 
+        ;}
     break;
 
   case 31:
 
 /* Line 1455 of yacc.c  */
-#line 114 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (1)].str); ;}
+#line 324 "gql.y"
+    { 
+            (yyval.node) = new_ast_node(AST_TERM,NULL); 
+            add_child((yyval.node), (yyvsp[(2) - (2)].node));
+        ;}
     break;
 
   case 32:
 
 /* Line 1455 of yacc.c  */
-#line 116 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (1)].str); ;}
+#line 329 "gql.y"
+    { 
+            (yyval.node) = new_ast_node(AST_TERM, (yyvsp[(1) - (1)].str)); 
+        ;}
     break;
 
-  case 39:
+  case 33:
 
 /* Line 1455 of yacc.c  */
-#line 133 "gql.y"
-    { print_token("Directive", (yyvsp[(1) - (3)].str)); (yyval.str) = (yyvsp[(1) - (3)].str); ;}
+#line 333 "gql.y"
+    { 
+            (yyval.node) = new_ast_node(AST_TERM, (yyvsp[(1) - (1)].str)); 
+        ;}
     break;
 
   case 40:
 
 /* Line 1455 of yacc.c  */
-#line 138 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (1)].str); ;}
+#line 352 "gql.y"
+    { 
+            print_token("Directive", (yyvsp[(1) - (3)].str)); 
+            (yyval.node) = new_ast_node(AST_DIRECTIVE, (yyvsp[(1) - (3)].str));
+            add_child((yyval.node), (yyvsp[(3) - (3)].node)); 
+        ;}
     break;
 
   case 41:
 
 /* Line 1455 of yacc.c  */
-#line 140 "gql.y"
-    { (yyval.str) = (yyvsp[(1) - (1)].str); ;}
+#line 361 "gql.y"
+    { (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(1) - (1)].str)); ;}
+    break;
+
+  case 42:
+
+/* Line 1455 of yacc.c  */
+#line 363 "gql.y"
+    { (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(1) - (1)].str)); ;}
     break;
 
 
 
 /* Line 1455 of yacc.c  */
-#line 1587 "gql.tab.c"
+#line 1888 "gql.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -1795,17 +2096,22 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 143 "gql.y"
+#line 366 "gql.y"
 
 
 void yyerror(const char *s){
     fprintf(stderr, "Parse error: %s\n", s);
 }
 
+
 int main() {
-    printf("Starting parser...\n");
-    yyparse();
-    printf("Parsing finished successfully!\n");
+    if(yyparse()==0){
+        printf("Parsing finished!\n");
+        print_ast(root,0);
+        free_ast(root);
+    } else {
+        printf("Parsing failed.\n");
+    }
     return 0;
 }
 

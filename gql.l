@@ -1,5 +1,5 @@
 %{
-    #include "gql.tab.h"//generise bison i sadrzi definicije tokena
+    #include "gql.tab.h"//generise bison i sadrzi definicije tokena to omogucava se tokeni povezu
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
@@ -9,7 +9,7 @@
     int lexer_started = 0;
     void lexer_start() {//ovo mi je samo da stampa poruku da je lekser krenuo sa radom
         if (!lexer_started) {
-            printf("Starting lexer...\n");
+            printf("Pocetak leksera\n");
             lexer_started = 1;
         }
     }
@@ -17,47 +17,68 @@
 
 %%
 
-"query"             { lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: QUERY           Value: %s\n", yytext); return QUERY; }
-"result_of_query"    { lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: RESULT_OF_QUERY Value: %s\n", yytext); return RESULT_OF_QUERY; }
-"exec"               { lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: EXEC            Value: %s\n", yytext); return EXEC; }
-"if"                 { lexer_start(); printf("Lexer token: IF             Value: %s\n", yytext); return IF; }
-"for"                { lexer_start(); printf("Lexer token: FOR            Value: %s\n", yytext); return FOR; }
-"begin"              { lexer_start(); return BEGIN_T; }
-"end"                { lexer_start(); return END_T; }
-"in"                 { lexer_start(); return IN; }
-"empty"              { lexer_start(); return EMPTY; }
-"not_empty"          { lexer_start(); return NOT_EMPTY; }
-"url_exists"         { lexer_start(); return URL_EXISTS; }
+"query"             {
+                        yylval.str = strdup(yytext); 
+                        printf("Yoken: QUERY Value: %s\n", yytext); 
+                        return QUERY; 
+                    }
+"result_of_query"   { 
+                        yylval.str = strdup(yytext);
+                        printf("Token: RESULT_OF_QUERY Value: %s\n", yytext); 
+                        return RESULT_OF_QUERY; 
+                    }
+"exec"              { 
+                        yylval.str = strdup(yytext); 
+                        printf("Token: EXEC Value: %s\n", yytext); 
+                        return EXEC; 
+                    }
+"if"                 { return IF;}
+"for"                { return FOR; }
+"begin"              { return BEGIN_T; }
+"end"                { return END_T; }
+"in"                 { return IN; }
+"empty"              { return EMPTY; }
+"not_empty"          { return NOT_EMPTY; }
+"url_exists"         { return URL_EXISTS; }
 
-"++"                 { lexer_start(); return PLUSPLUS; }
-"--"                 { lexer_start(); return MINUSMINUS; }
-"**"                 { lexer_start(); return STARSTAR; }
-"+"                  { lexer_start(); return PLUS; }
-"-"                  { lexer_start(); return MINUS; }
-"*"                  { lexer_start(); return STAR; }
-"|"                  { lexer_start(); return PIPE; }
+"++"                 { return PLUSPLUS; }
+"--"                 {  return MINUSMINUS; }
+"**"                 {  return STARSTAR; }
+"+"                  {  return PLUS; }
+"-"                  {  return MINUS; }
+"*"                  {  return STAR; }
+"|"                  {  return PIPE; }
 
-"<"                  { lexer_start(); return LT; }
-">"                  { lexer_start(); return RT; }
-"("                  { lexer_start(); return LPAREN; }
-")"                  { lexer_start(); return RPAREN; }
-"["                  { lexer_start(); return LBRACK; }
-"]"                  { lexer_start(); return RBRACK; }
-","                  { lexer_start(); return COMMA; }
-";"                  { lexer_start(); return SEMICOLON; }
-"="                  { lexer_start(); return EQUAL; }
-":"                  { lexer_start(); return COLON; }
+"<"                  {  return LT; }
+">"                  {  return RT; }
+"("                  {  return LPAREN; }
+")"                  {  return RPAREN; }
+"["                  {  return LBRACK; }
+"]"                  {  return RBRACK; }
+","                  { return COMMA; }
+";"                  {  return SEMICOLON; }
+"="                  {  return EQUAL; }
+":"                  {  return COLON; }
 
-\"([^\"]*)\"          { lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: STRING          Value: %s\n", yytext); return STRING; }
-[a-zA-Z_][a-zA-Z0-9_]* { lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: WORD            Value: %s\n", yytext); return WORD; }
+\"([^\"]*)\"          { 
+                        yylval.str = strdup(yytext);//da skine navodnike 
+                        printf("Token: STRING  Value: %s\n", yylval.str); 
+                        return STRING;
+                      }
+[a-zA-Z_][a-zA-Z0-9_]* { 
+                        yylval.str = strdup(yytext); 
+                        printf("Token: WORD  Value: %s\n", yytext); 
+                        return WORD; 
+                        }
 
-[ \t\n\r]+           { /* ignore whitespace */ }
+[ \t\n\r]+           { }
 
-.                    { lexer_start(); printf("Unknown char: %s\n", yytext); }
+.                    { printf("Unknown char: %s\n", yytext); }
 
 %%
 
 int yywrap() {
-    printf("Lexer finished.\n");
+    lexer_start();
+    printf("Zavrsio lekser\n");
     return 1;
 }

@@ -421,7 +421,7 @@ char *yytext;
 #line 1 "gql.l"
 #define INITIAL 0
 #line 2 "gql.l"
-    #include "gql.tab.h"//generise bison i sadrzi definicije tokena
+    #include "gql.tab.h"//generise bison i sadrzi definicije tokena to omogucava se tokeni povezu
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
@@ -431,7 +431,7 @@ char *yytext;
     int lexer_started = 0;
     void lexer_start() {//ovo mi je samo da stampa poruku da je lekser krenuo sa radom
         if (!lexer_started) {
-            printf("Starting lexer...\n");
+            printf("Pocetak leksera\n");
             lexer_started = 1;
         }
     }
@@ -675,169 +675,189 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 YY_RULE_SETUP
 #line 20 "gql.l"
-{ lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: QUERY           Value: %s\n", yytext); return QUERY; }
+{
+                        yylval.str = strdup(yytext); 
+                        printf("Yoken: QUERY Value: %s\n", yytext); 
+                        return QUERY; 
+                    }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 21 "gql.l"
-{ lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: RESULT_OF_QUERY Value: %s\n", yytext); return RESULT_OF_QUERY; }
+#line 25 "gql.l"
+{ 
+                        yylval.str = strdup(yytext);
+                        printf("Token: RESULT_OF_QUERY Value: %s\n", yytext); 
+                        return RESULT_OF_QUERY; 
+                    }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 22 "gql.l"
-{ lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: EXEC            Value: %s\n", yytext); return EXEC; }
+#line 30 "gql.l"
+{ 
+                        yylval.str = strdup(yytext); 
+                        printf("Token: EXEC Value: %s\n", yytext); 
+                        return EXEC; 
+                    }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 23 "gql.l"
-{ lexer_start(); printf("Lexer token: IF             Value: %s\n", yytext); return IF; }
+#line 35 "gql.l"
+{ return IF;}
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 24 "gql.l"
-{ lexer_start(); printf("Lexer token: FOR            Value: %s\n", yytext); return FOR; }
+#line 36 "gql.l"
+{ return FOR; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 25 "gql.l"
-{ lexer_start(); return BEGIN_T; }
+#line 37 "gql.l"
+{ return BEGIN_T; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 26 "gql.l"
-{ lexer_start(); return END_T; }
+#line 38 "gql.l"
+{ return END_T; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 27 "gql.l"
-{ lexer_start(); return IN; }
+#line 39 "gql.l"
+{ return IN; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 28 "gql.l"
-{ lexer_start(); return EMPTY; }
+#line 40 "gql.l"
+{ return EMPTY; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 29 "gql.l"
-{ lexer_start(); return NOT_EMPTY; }
+#line 41 "gql.l"
+{ return NOT_EMPTY; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 30 "gql.l"
-{ lexer_start(); return URL_EXISTS; }
+#line 42 "gql.l"
+{ return URL_EXISTS; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 32 "gql.l"
-{ lexer_start(); return PLUSPLUS; }
+#line 44 "gql.l"
+{ return PLUSPLUS; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 33 "gql.l"
-{ lexer_start(); return MINUSMINUS; }
+#line 45 "gql.l"
+{  return MINUSMINUS; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 34 "gql.l"
-{ lexer_start(); return STARSTAR; }
+#line 46 "gql.l"
+{  return STARSTAR; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 35 "gql.l"
-{ lexer_start(); return PLUS; }
+#line 47 "gql.l"
+{  return PLUS; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 36 "gql.l"
-{ lexer_start(); return MINUS; }
+#line 48 "gql.l"
+{  return MINUS; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 37 "gql.l"
-{ lexer_start(); return STAR; }
+#line 49 "gql.l"
+{  return STAR; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 38 "gql.l"
-{ lexer_start(); return PIPE; }
+#line 50 "gql.l"
+{  return PIPE; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 40 "gql.l"
-{ lexer_start(); return LT; }
+#line 52 "gql.l"
+{  return LT; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 41 "gql.l"
-{ lexer_start(); return RT; }
+#line 53 "gql.l"
+{  return RT; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 42 "gql.l"
-{ lexer_start(); return LPAREN; }
+#line 54 "gql.l"
+{  return LPAREN; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 43 "gql.l"
-{ lexer_start(); return RPAREN; }
+#line 55 "gql.l"
+{  return RPAREN; }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 44 "gql.l"
-{ lexer_start(); return LBRACK; }
+#line 56 "gql.l"
+{  return LBRACK; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 45 "gql.l"
-{ lexer_start(); return RBRACK; }
+#line 57 "gql.l"
+{  return RBRACK; }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 46 "gql.l"
-{ lexer_start(); return COMMA; }
+#line 58 "gql.l"
+{ return COMMA; }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 47 "gql.l"
-{ lexer_start(); return SEMICOLON; }
+#line 59 "gql.l"
+{  return SEMICOLON; }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 48 "gql.l"
-{ lexer_start(); return EQUAL; }
+#line 60 "gql.l"
+{  return EQUAL; }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 49 "gql.l"
-{ lexer_start(); return COLON; }
+#line 61 "gql.l"
+{  return COLON; }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 51 "gql.l"
-{ lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: STRING          Value: %s\n", yytext); return STRING; }
+#line 63 "gql.l"
+{ 
+                        yylval.str = strdup(yytext);//da skine navodnike 
+                        printf("Token: STRING  Value: %s\n", yylval.str); 
+                        return STRING;
+                      }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 52 "gql.l"
-{ lexer_start(); yylval.str = strdup(yytext); printf("Lexer token: WORD            Value: %s\n", yytext); return WORD; }
+#line 68 "gql.l"
+{ 
+                        yylval.str = strdup(yytext); 
+                        printf("Token: WORD  Value: %s\n", yytext); 
+                        return WORD; 
+                        }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 54 "gql.l"
-{ /* ignore whitespace */ }
+#line 74 "gql.l"
+{ }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 56 "gql.l"
-{ lexer_start(); printf("Unknown char: %s\n", yytext); }
+#line 76 "gql.l"
+{ printf("Unknown char: %s\n", yytext); }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 58 "gql.l"
+#line 78 "gql.l"
 ECHO;
 	YY_BREAK
-#line 841 "lex.yy.c"
+#line 861 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1723,10 +1743,11 @@ int main()
 	return 0;
 	}
 #endif
-#line 58 "gql.l"
+#line 78 "gql.l"
 
 
 int yywrap() {
-    printf("Lexer finished.\n");
+    lexer_start();
+    printf("Zavrsio lekser\n");
     return 1;
 }
