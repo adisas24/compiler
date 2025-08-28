@@ -4,15 +4,15 @@
     #include <stdlib.h>
     #include <string.h>
 
-    void yyerror(const char *s);//z greske
+    void yyerror(const char *s);//z greske-standardna funkcija za greske
 
-    int lexer_started = 0;
+   /* int lexer_started = 0;
     void lexer_start() {//ovo mi je samo da stampa poruku da je lekser krenuo sa radom
         if (!lexer_started) {
             printf("Pocetak leksera\n");
             lexer_started = 1;
         }
-    }
+    }*/
 %}
 
 %%
@@ -61,7 +61,7 @@
 ":"                  {  return COLON; }
 
 \"([^\"]*)\"          { 
-                        yylval.str = strdup(yytext);//da skine navodnike 
+                        yylval.str = strdup(yytext);
                         printf("Token: STRING  Value: %s\n", yylval.str); 
                         return STRING;
                       }
@@ -73,12 +73,12 @@
 
 [ \t\n\r]+           { }
 
-.                    { printf("Unknown char: %s\n", yytext); }
+.                    { printf("Nepoznat karakter: %s\n", yytext); }
 
 %%
 
-int yywrap() {
-    lexer_start();
-    printf("Zavrsio lekser\n");
-    return 1;
+int yywrap() {//standarna funkcija koja se poziva kada se dodje do kraja fajla
+    //lexer_start();
+    printf("KRAJ SKENERA\n");
+    return 1;//znak za kraj ulaza
 }

@@ -1,3 +1,0 @@
-QUERY myQuery = <WORD1 | WORD2>;
-EXEC runCommand;
-IF EMPTY(myQuery) BEGIN_T EXEC runCommand; END_T

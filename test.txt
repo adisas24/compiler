@@ -1,27 +1,10 @@
-query myQuery = <word1 word2>;
-query anotherQuery = <word3 word4>;
+query basic = < apple banana | orange >;
+query advanced = <filetype:pdf apple +fruit -tree >;
 
-result_of_query result1;
+result_of_query temp;
+result_of_query res;
 
-exec doSomething;
-assign1 = exec nestedAction;
-assign2 = var1 ++ var2;
-
-if empty(word1) begin
-    exec insideIf;
+for item in [basic, advanced] begin
+    temp = exec item;
+    res = res ++ item;
 end
-
-if not_empty(word2) begin
-    exec anotherIf;
-end
-
-if url_exists(word3, "http://example.com") begin
-    exec urlCheck;
-end
-
-for i in [<word1 word2>] begin
-    exec loopAction;
-end
-
-directive1: value1;
-directive2: value2;

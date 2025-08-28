@@ -19,11 +19,20 @@ typedef enum {
     AST_OR,
     AST_JUXTAPOSITION,
     AST_TERM,
-    AST_OPERATOR,
-    AST_SET_OPERATOR,
+    //AST_OPERATOR,
+    //AST_SET_OPERATOR,
     AST_DIRECTIVE,
     AST_VALUE,
-    AST_CONDITION
+    //AST_CONDITION,
+    AST_PLUS,
+    AST_MINUS,
+    AST_STAR,
+    AST_SET_PLUSPLUS,
+    AST_SET_DIFF,
+    AST_SET_INTER,
+    AST_EMPTY,
+    AST_NOT_EMPTY,
+    AST_URL_EXISTS
 } ASTNodeType;
 
 typedef struct ASTNode{
@@ -66,8 +75,19 @@ const char* ast_type_name(ASTNodeType type) {
         case AST_TERM: return "AST_TERM";
         case AST_DIRECTIVE: return "AST_DIRECTIVE";
         case AST_VALUE: return "AST_VALUE";
-        case AST_SET_OPERATOR: return "AST_SET_OPERATOR";
-        case AST_CONDITION: return "AST_CONDITION";
+        //case AST_SET_OPERATOR: return "AST_SET_OPERATOR";
+        //case AST_CONDITION: return "AST_CONDITION";
+        case AST_PLUS: return "AST_PLUS";
+        case AST_MINUS: return "AST_MINUS";
+        case AST_STAR: return "AST_STAR";
+        case AST_SET_PLUSPLUS: return "AST_SET_PLUSPLUS";
+        case AST_SET_DIFF: return "AST_SET_DIFF";
+        case AST_SET_INTER: return "AST_SET_INTER";
+        case AST_EMPTY: return "AST_EMPTY";
+        case AST_NOT_EMPTY: return "AST_NOT_EMPTY";
+        case AST_URL_EXISTS: return "AST_URL_EXISTS";
+
+        
         default: return "UNKNOWN";
     }
 }
@@ -119,6 +139,8 @@ ASTNode* root;
 %token <str> WORD STRING
 
 %type <node> program declarations declaration commands command assign_command condition query_list query terms term directive VALUE list_of_queries juxtaposition
+%type <node> set_operator operator
+
 
 %start program
 
@@ -130,10 +152,10 @@ ASTNode* root;
 program
     :declarations commands
         {
-            root = new_ast_node(AST_PROGRAM, NULL); // Inicijalizacija root čvora
-            add_child(root, $1);
+            root = new_ast_node(AST_PROGRAM, NULL); //inicijalizacija root čvora
+            add_child(root, $1);//dodavanje djece
             add_child(root, $2);
-            $$ = root; // vraćamo root kao rezultat pravila
+            $$ = root; //vraćamo root kao rezultat pravila
         }
     |declarations
         {
@@ -154,6 +176,7 @@ program
 declarations
     : declaration
         {
+            //treba li ovo mjenjati kao i sto je program gore
             $$ = new_ast_node(AST_DECLARATIONS,NULL);
             add_child($$, $1);
         }
@@ -167,19 +190,19 @@ declarations
 declaration
     : QUERY WORD EQUAL query SEMICOLON
         {
-            print_token("QUERY", $2);
+            print_token("QUERY\n", $2);
             $$ = new_ast_node(AST_QUERY_DECL, $2);
             add_child($$, $4);
         }
     | QUERY WORD EQUAL list_of_queries SEMICOLON
         { 
-            print_token("QUERY_LIST", $2); 
+            print_token("QUERY_LIST\n", $2); 
             $$ = new_ast_node(AST_QUERY_DECL, $2);
             add_child($$, $4);
         }
     | RESULT_OF_QUERY WORD SEMICOLON
         { 
-            print_token("RESULT_OF_QUERY", $2); 
+            print_token("RESULT_OF_QUERY\n", $2); 
             $$ = new_ast_node(AST_RESULT_DECL, $2);
         }
     ;
@@ -200,19 +223,19 @@ commands
 command
     : EXEC WORD SEMICOLON
         { 
-            print_token("EXEC", $2);
+            print_token("EXEC\n", $2);
             $$ = new_ast_node(AST_EXEC,$2); 
         }
     | IF condition BEGIN_T commands END_T
         { 
-            printf("IF"); 
+            printf("IF\n"); 
             $$ = new_ast_node(AST_IF,NULL);
             add_child($$, $2);
             add_child($$, $4);
         }
     | FOR WORD IN list_of_queries BEGIN_T commands END_T
         { 
-            print_token("FOR", $2); 
+            print_token("FOR\n", $2); 
             $$ = new_ast_node(AST_FOR,$2);
             add_child($$, $4);
             add_child($$, $6);
@@ -230,35 +253,40 @@ command
 assign_command
     : WORD EQUAL EXEC WORD
         { 
-            print_token("Assign EXEC", $1); 
+            print_token("Assign EXEC\n", $1); 
             $$ = new_ast_node(AST_ASSIGN,$1);
             add_child($$, new_ast_node(AST_EXEC, $4)); 
         }
     | WORD EQUAL WORD set_operator WORD
         { 
-            print_token("Assign SET", $1); 
-            $$ = new_ast_node(AST_ASSIGN,$1);
-            add_child($$, new_ast_node(AST_VALUE, $3));
-            add_child($$, new_ast_node(AST_VALUE, $5)); 
+            print_token("Assign SET\n", $1);
+            $$ = new_ast_node(AST_ASSIGN, $1);
+
+            ASTNode* left = new_ast_node(AST_VALUE, $3); 
+            ASTNode* right = new_ast_node(AST_VALUE, $5); 
+            ASTNode* op = $4;                         
+            add_child(op, left);
+            add_child(op, right);
+            add_child($$, op);
         }
     ;
 
 condition
     : EMPTY LPAREN WORD RPAREN
         { 
-            print_token("Condition EMPTY", $3); 
-            $$ = new_ast_node(AST_VALUE, $3);
+            print_token("Condition EMPTY\n", $3); 
+            $$ = new_ast_node(AST_EMPTY, $3);
         }
     | URL_EXISTS LPAREN WORD COMMA STRING RPAREN
         { 
-            print_token("Condition URL_EXISTS", $3); 
-            $$ = new_ast_node(AST_VALUE, $3);
+            print_token("Condition URL_EXISTS\n", $3); 
+            $$ = new_ast_node(AST_URL_EXISTS, $3);
             add_child($$, new_ast_node(AST_VALUE, $5));
         }
     | NOT_EMPTY LPAREN WORD RPAREN
         { 
-            print_token("Condition NOT_EMPTY", $3);
-            $$ = new_ast_node(AST_VALUE,$3); 
+            print_token("Condition NOT_EMPTY\n", $3);
+            $$ = new_ast_node(AST_NOT_EMPTY,$3); 
         }
     ;
 
@@ -273,25 +301,34 @@ list_of_queries
 query_list
     : query
         {
-           //$$ = new_ast_node(AST_QUERY_LIST,NULL);
-           // add_child($$, $1);
            $$ = $1;
         }
     | query_list COMMA query
         { 
-            $$ = $1; 
-            add_child($1, $3);
+            if ($1->type != AST_QUERY_LIST) {
+                ASTNode* list = new_ast_node(AST_QUERY_LIST, NULL);
+                add_child(list, $1);
+                add_child(list, $3);
+                $$ = list;
+            } else {
+                add_child($1, $3);
+                $$ = $1;
+            }
         }
     ;
 
 query
     : LT terms RT
         { 
-            printf("Query");
             $$ = new_ast_node(AST_QUERY,NULL);
             add_child($$, $2);
         }
-    ;
+    | WORD
+        {
+            $$ = new_ast_node(AST_QUERY,NULL);
+            add_child($$, new_ast_node(AST_VALUE,$1));
+        }
+;
 
 terms
     : juxtaposition
@@ -307,13 +344,22 @@ terms
     ;
 
 juxtaposition
-    : term { $$ = $1; }
-    | juxtaposition term { 
-        $$ = new_ast_node(AST_JUXTAPOSITION, NULL); 
-        add_child($$, $1); 
-        add_child($$, $2); 
-    }
-    ;
+    : term
+        { $$ = $1; }
+    | juxtaposition term
+        {
+
+            if ($1->type == AST_JUXTAPOSITION) {
+                add_child($1, $2);
+                $$ = $1;
+            } else {
+                ASTNode* node = new_ast_node(AST_JUXTAPOSITION, NULL);
+                add_child(node, $1);
+                add_child(node, $2);
+                $$ = node;
+            }
+        }
+;
 
 term
     : directive
@@ -337,20 +383,25 @@ term
 
 operator
     : PLUS
+        { $$ = new_ast_node(AST_PLUS, NULL); }
     | MINUS
+        { $$ = new_ast_node(AST_MINUS, NULL); }
     | STAR
-    ;
+        { $$ = new_ast_node(AST_STAR, NULL); }
+;
 
 set_operator
     : PLUSPLUS
+        { $$ = new_ast_node(AST_SET_PLUSPLUS, NULL); }
     | MINUSMINUS
+        { $$ = new_ast_node(AST_SET_DIFF, NULL); }
     | STARSTAR
-    ;
-
+        { $$ = new_ast_node(AST_SET_INTER, NULL); }
+;
 directive
     : WORD COLON VALUE
         { 
-            print_token("Directive", $1); 
+            print_token("Directive\n", $1); 
             $$ = new_ast_node(AST_DIRECTIVE, $1);
             add_child($$, $3); 
         }
@@ -366,17 +417,17 @@ VALUE
 %%
 
 void yyerror(const char *s){
-    fprintf(stderr, "Parse error: %s\n", s);
+    fprintf(stderr, "GRESKA: %s\n", s);//za gresku
 }
 
 
 int main() {
-    if(yyparse()==0){
-        printf("Parsing finished!\n");
+    if(yyparse()==0){//ako je parser uspjesno satrttovan
+        printf("KRAJ PARSERA\n");
         print_ast(root,0);
-        free_ast(root);
+        free_ast(root);//oslobadja memoriju ast
     } else {
-        printf("Parsing failed.\n");
+        printf("Parsiranje nije uradjeno.\n");
     }
     return 0;
-}
+}      
