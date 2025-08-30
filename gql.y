@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+//ast
+//tipovi cvorova
 typedef enum {
     AST_PROGRAM,
     AST_DECLARATIONS,
@@ -32,6 +34,7 @@ typedef enum {
     AST_URL_EXISTS
 } ASTNodeType;
 
+//cvor
 typedef struct ASTNode{
     ASTNodeType type;
     char *value;
@@ -52,7 +55,7 @@ void add_child(ASTNode* parent, ASTNode* child){
     parent->children[parent->child_count++] = child;
 
 }
-
+//string reprezentacija
 const char* ast_type_name(ASTNodeType type) {
     switch(type) {
         case AST_PROGRAM: return "AST_PROGRAM";
@@ -89,7 +92,7 @@ const char* ast_type_name(ASTNodeType type) {
 
 void print_ast(ASTNode* node, int indent) {
     if(!node) return;
-    int i; // deklaracija promenljive van for petlje
+    int i; 
     for(i = 0; i < indent; i++) printf("  ");
     printf("%s: %s\n", ast_type_name(node->type), node->value ? node->value : "-");
     for(i = 0; i < node->child_count; i++) {
@@ -98,7 +101,7 @@ void print_ast(ASTNode* node, int indent) {
 }
 void free_ast(ASTNode* node) {
     if(!node) return;
-    int i;  // deklaracija van for petlje
+    int i; 
     for(i = 0; i < node->child_count; i++) {
         free_ast(node->children[i]);
     }
@@ -108,22 +111,27 @@ void free_ast(ASTNode* node) {
 }
 
 
-
-
-typedef enum { SYM_QUERY, SYM_RESULT, SYM_VAR, SYM_DIRECTIVE, SYM_UNKNOWN } SymbolType;
+//tebela simbola
+typedef enum { 
+    SYM_QUERY, 
+    SYM_RESULT, 
+    SYM_VAR, 
+    SYM_DIRECTIVE, 
+    SYM_UNKNOWN 
+} SymbolType;
 
 typedef struct {
     char* name;
     SymbolType type;
     char* value; // za direktive
-} Symbol;
+} Symbol;//za jedan sibol
 
 typedef struct {
     Symbol* symbols;
     int count;
-} SymbolTable;
+} SymbolTable;//za niz simbola
 
-SymbolTable symtab = {NULL,0};
+SymbolTable symtab = {NULL,0};//globalna tabela simbola
 
 void add_symbol(const char* name, SymbolType type, const char* value) {
     int i;
@@ -139,7 +147,6 @@ void add_symbol(const char* name, SymbolType type, const char* value) {
 void print_symbol_table() {
     printf("\n===== SYMBOL TABLE =====\n");
     printf("%-4s %-12s %-12s %s\n", "ID", "Name", "Type", "Value");
-    printf("----------------------------------------\n");
     int i;
     for(i=0;i<symtab.count;i++){
         const char* t;
@@ -155,7 +162,6 @@ void print_symbol_table() {
                t,
                symtab.symbols[i].value ? symtab.symbols[i].value : "-");
     }
-    printf("========================\n");
 }
 
 void free_symbol_table() {
@@ -180,7 +186,7 @@ void print_token(const char* name, const char* value) {//samo stampa
         printf("Parser token: %s\n", name);
 }
 
-ASTNode* root;
+ASTNode* root;//globalni pokazivac na korijeni cvor;cuva cijelu strukturu programa
 
 %}
 
@@ -207,20 +213,20 @@ ASTNode* root;
 %%
 
 program
-    :declarations commands
+    :declarations commands //ako sadrzi deklaracije i komande 
         {
             root = new_ast_node(AST_PROGRAM, NULL); //inicijalizacija root čvora
-            add_child(root, $1);//dodavanje djece
-            add_child(root, $2);
+            add_child(root, $1);//cvor sa deklaracijama
+            add_child(root, $2);//cvor za sa komandama
             $$ = root; //vraćamo root kao rezultat pravila
         }
-    |declarations
+    |declarations //ako sadrzi samo komande
         {
             root = new_ast_node(AST_PROGRAM, NULL);
             add_child(root, $1);
             $$ = root;
         }
-    |commands
+    |commands  //ako sadrzi samo komande
         {
             root = new_ast_node(AST_PROGRAM, NULL);
             add_child(root, $1);
@@ -228,39 +234,37 @@ program
         }
 ;
 
-
-
 declarations
-    : declaration
+    : declaration//lista deklaracija sa jednim elementom
         {
             $$ = new_ast_node(AST_DECLARATIONS,NULL);
             add_child($$, $1);
         }
-    | declarations declaration
+    | declarations declaration //lista deklaracija sa vise elemenata
         {
             ASTNode* node = new_ast_node(AST_DECLARATIONS,NULL);
-            add_child(node, $1);   
-            add_child(node, $2);
+            add_child(node, $1); //rekurzivno predhodno definisana lista  
+            add_child(node, $2);//nova deklaracija kao drugo djete
             $$ = node;
         }
     ;
 
 declaration
-    : QUERY WORD EQUAL query SEMICOLON
+    : QUERY WORD EQUAL query SEMICOLON//deklaracija pojedinacnog upita
         {
             print_token("QUERY\n", $2);
             add_symbol($2, SYM_QUERY,NULL);
             $$ = new_ast_node(AST_QUERY_DECL, $2);
             add_child($$, $4);
         }
-    | QUERY WORD EQUAL list_of_queries SEMICOLON
+    | QUERY WORD EQUAL list_of_queries SEMICOLON//deklaracija liste upita
         { 
             print_token("QUERY_LIST\n", $2); 
             add_symbol($2, SYM_QUERY,NULL);
             $$ = new_ast_node(AST_QUERY_LIST_DECL, $2);
             add_child($$, $4);
         }
-    | RESULT_OF_QUERY WORD SEMICOLON
+    | RESULT_OF_QUERY WORD SEMICOLON//deklaracija rezulatata upita
         { 
             print_token("RESULT_OF_QUERY\n", $2); 
             add_symbol($2, SYM_QUERY,NULL);
@@ -269,12 +273,12 @@ declaration
     ;
 
 commands
-    : command
+    : command//jedna komanda
         {
             $$ = new_ast_node(AST_COMMANDS,NULL);
             add_child($$, $1);
         }
-    | commands command
+    | commands command//vise komandi isto kao declarations
         {
             ASTNode* node = new_ast_node(AST_COMMANDS,NULL);
             add_child(node, $1);  
@@ -284,7 +288,7 @@ commands
     ;
 
 command
-    : EXEC WORD SEMICOLON
+    : EXEC WORD SEMICOLON//izvrsenje
         { 
             print_token("EXEC\n", $2);
             add_symbol($2, SYM_VAR,NULL);
@@ -294,46 +298,46 @@ command
         { 
             printf("IF\n"); 
             $$ = new_ast_node(AST_IF,NULL);
-            add_child($$, $2);
-            add_child($$, $4);
+            add_child($$, $2);//uslov 
+            add_child($$, $4);//komande
         }
     | FOR WORD IN list_of_queries BEGIN_T commands END_T
         { 
             print_token("FOR\n", $2);
             add_symbol($2, SYM_VAR,NULL);
             $$ = new_ast_node(AST_FOR,$2);
-            add_child($$, $4);
-            add_child($$, $6);
+            add_child($$, $4);//lista upita kroz koju prolazi
+            add_child($$, $6);//komande
         }
-    | assign_command SEMICOLON
+    | assign_command SEMICOLON//dodjela vrijednosti
         {
-            $$ = $1;
+            $$ = $1;//prosledjuje na cvor assign
         }
-    | directive SEMICOLON
+    | directive SEMICOLON//direktive kao komanda
         {
-            $$ = $1;
+            $$ = $1;//na direktive
         }
     ;
 
 assign_command
-    : WORD EQUAL EXEC WORD
+    : WORD EQUAL EXEC WORD// za x=exec y
         { 
             print_token("Assign EXEC\n", $1); 
             add_symbol($1, SYM_VAR,NULL);
             add_symbol($4, SYM_VAR,NULL);
-            $$ = new_ast_node(AST_ASSIGN,$1);
-            add_child($$, new_ast_node(AST_EXEC, $4)); 
+            $$ = new_ast_node(AST_ASSIGN,$1);//za x
+            add_child($$, new_ast_node(AST_EXEC, $4)); //y
         }
-    | WORD EQUAL WORD set_operator WORD
+    | WORD EQUAL WORD set_operator WORD// za x=y++z 
         { 
             print_token("Assign SET\n", $1);
             add_symbol($1, SYM_VAR,NULL);
             add_symbol($3, SYM_VAR,NULL);
             add_symbol($5, SYM_VAR,NULL);
-            $$ = new_ast_node(AST_ASSIGN, $1);
-            ASTNode* left = new_ast_node(AST_VALUE, $3); 
-            ASTNode* right = new_ast_node(AST_VALUE, $5); 
-            ASTNode* op = $4;                         
+            $$ = new_ast_node(AST_ASSIGN, $1);//x
+            ASTNode* left = new_ast_node(AST_VALUE, $3); //y
+            ASTNode* right = new_ast_node(AST_VALUE, $5); //z
+            ASTNode* op = $4; //set_operator ++                        
             add_child(op, left);
             add_child(op, right);
             add_child($$, op);
@@ -341,30 +345,30 @@ assign_command
     ;
 
 condition
-    : EMPTY LPAREN WORD RPAREN
+    : EMPTY LPAREN WORD RPAREN//empty(x)
         { 
             print_token("Condition EMPTY\n", $3); 
             add_symbol($3, SYM_VAR,NULL);
-            $$ = new_ast_node(AST_EMPTY, $3);
+            $$ = new_ast_node(AST_EMPTY, $3);//x
         }
-    | URL_EXISTS LPAREN WORD COMMA STRING RPAREN
+    | URL_EXISTS LPAREN WORD COMMA STRING RPAREN//(varijabla, "url value")
         { 
             print_token("Condition URL_EXISTS\n", $3); 
             add_symbol($3, SYM_VAR,NULL);
             add_symbol($5, SYM_VAR,NULL);
             $$ = new_ast_node(AST_URL_EXISTS, $3);
-            add_child($$, new_ast_node(AST_VALUE, $5));
+            add_child($$, new_ast_node(AST_VALUE, $5));//vrijednost za url
         }
-    | NOT_EMPTY LPAREN WORD RPAREN
+    | NOT_EMPTY LPAREN WORD RPAREN//notEmpty(x)
         { 
             print_token("Condition NOT_EMPTY\n", $3);
             add_symbol($3, SYM_VAR,NULL);
-            $$ = new_ast_node(AST_NOT_EMPTY,$3); 
+            $$ = new_ast_node(AST_NOT_EMPTY,$3); //x
         }
     ;
 
 list_of_queries
-    : LBRACK query_list RBRACK
+    : LBRACK query_list RBRACK//lista upita[query1,quer2,...]
         { 
             $$ = new_ast_node(AST_QUERY_LIST,NULL);
             add_child($$, $2);
@@ -374,29 +378,34 @@ list_of_queries
 query_list
     : query
         {
-           $$ = $1;
+            $$ = $1;
+            //$$ = new_ast_node(AST_QUERY_LIST, NULL); // kreira listu
+            //add_child($$, $1);  //dodaje prvi query    
         }
-    | query_list COMMA query
+    | query_list COMMA query// lista upita odvojena , rekurzivno dodavanje 
         { 
-            if ($1->type != AST_QUERY_LIST) {
+            if ($1->type != AST_QUERY_LIST) {//ako predhodni cvor nije lista kreira se novi
                 ASTNode* list = new_ast_node(AST_QUERY_LIST, NULL);
                 add_child(list, $1);
                 add_child(list, $3);
                 $$ = list;
-            } else {
+            } else {//inace novi kao postojece dijete
                 add_child($1, $3);
                 $$ = $1;
             }
+            //add_child($1, $3);//dodaje novi query u postojecu listu
+            //$$ = $1;//vraca listu
+
         }
     ;
 
 query
-    : LT terms RT
+    : LT terms RT//<terms>za elemente upita
         { 
             $$ = new_ast_node(AST_QUERY,NULL);
             add_child($$, $2);
         }
-    | WORD
+    | WORD//samo word
         {
             add_symbol($1, SYM_VAR,NULL);
             $$ = new_ast_node(AST_QUERY,NULL);
@@ -405,33 +414,40 @@ query
 ;
 
 terms
-    : juxtaposition
+    : juxtaposition//samo ko su kombinaovani vise term 
         {
             $$ = $1;
         }
-    | terms PIPE juxtaposition
+    | terms PIPE juxtaposition//juxtaposition i |
         { 
             $$ = new_ast_node(AST_OR, NULL); 
-            add_child($$, $1); 
-            add_child($$, $3); 
+            add_child($$, $1); //lijevo
+            add_child($$, $3); //desno
         }
     ;
 
-juxtaposition
+juxtaposition//za kombinaciju vise term bez operatora
     : term
-        { $$ = $1; }
+        { 
+            $$ = $1;
+           // $$ = new_ast_node(AST_JUXTAPOSITION, NULL);
+           // add_child($$, $1); 
+            
+        }
     | juxtaposition term
         {
 
-            if ($1->type == AST_JUXTAPOSITION) {
+            if ($1->type == AST_JUXTAPOSITION) {//ako je predhodni juxtaposition dodaje samo sjete
                 add_child($1, $2);
                 $$ = $1;
-            } else {
+            } else {//inace kreira novi cvor za kombinaciju
                 ASTNode* node = new_ast_node(AST_JUXTAPOSITION, NULL);
                 add_child(node, $1);
                 add_child(node, $2);
                 $$ = node;
             }
+            //add_child($1, $2);
+            //$$ = $1;
         }
 ;
 
@@ -472,7 +488,7 @@ set_operator
     | STARSTAR
         { $$ = new_ast_node(AST_SET_INTER, NULL); }
 ;
-directive
+directive//key:value
     : WORD COLON VALUE
         { 
             print_token("Directive\n", $1); 

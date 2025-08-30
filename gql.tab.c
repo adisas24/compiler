@@ -74,6 +74,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+//ast
+//tipovi cvorova
 typedef enum {
     AST_PROGRAM,
     AST_DECLARATIONS,
@@ -103,6 +105,7 @@ typedef enum {
     AST_URL_EXISTS
 } ASTNodeType;
 
+//cvor
 typedef struct ASTNode{
     ASTNodeType type;
     char *value;
@@ -123,7 +126,7 @@ void add_child(ASTNode* parent, ASTNode* child){
     parent->children[parent->child_count++] = child;
 
 }
-
+//string reprezentacija
 const char* ast_type_name(ASTNodeType type) {
     switch(type) {
         case AST_PROGRAM: return "AST_PROGRAM";
@@ -160,7 +163,7 @@ const char* ast_type_name(ASTNodeType type) {
 
 void print_ast(ASTNode* node, int indent) {
     if(!node) return;
-    int i; // deklaracija promenljive van for petlje
+    int i; 
     for(i = 0; i < indent; i++) printf("  ");
     printf("%s: %s\n", ast_type_name(node->type), node->value ? node->value : "-");
     for(i = 0; i < node->child_count; i++) {
@@ -169,7 +172,7 @@ void print_ast(ASTNode* node, int indent) {
 }
 void free_ast(ASTNode* node) {
     if(!node) return;
-    int i;  // deklaracija van for petlje
+    int i; 
     for(i = 0; i < node->child_count; i++) {
         free_ast(node->children[i]);
     }
@@ -179,22 +182,27 @@ void free_ast(ASTNode* node) {
 }
 
 
-
-
-typedef enum { SYM_QUERY, SYM_RESULT, SYM_VAR, SYM_DIRECTIVE, SYM_UNKNOWN } SymbolType;
+//tebela simbola
+typedef enum { 
+    SYM_QUERY, 
+    SYM_RESULT, 
+    SYM_VAR, 
+    SYM_DIRECTIVE, 
+    SYM_UNKNOWN 
+} SymbolType;
 
 typedef struct {
     char* name;
     SymbolType type;
     char* value; // za direktive
-} Symbol;
+} Symbol;//za jedan sibol
 
 typedef struct {
     Symbol* symbols;
     int count;
-} SymbolTable;
+} SymbolTable;//za niz simbola
 
-SymbolTable symtab = {NULL,0};
+SymbolTable symtab = {NULL,0};//globalna tabela simbola
 
 void add_symbol(const char* name, SymbolType type, const char* value) {
     int i;
@@ -210,7 +218,6 @@ void add_symbol(const char* name, SymbolType type, const char* value) {
 void print_symbol_table() {
     printf("\n===== SYMBOL TABLE =====\n");
     printf("%-4s %-12s %-12s %s\n", "ID", "Name", "Type", "Value");
-    printf("----------------------------------------\n");
     int i;
     for(i=0;i<symtab.count;i++){
         const char* t;
@@ -226,7 +233,6 @@ void print_symbol_table() {
                t,
                symtab.symbols[i].value ? symtab.symbols[i].value : "-");
     }
-    printf("========================\n");
 }
 
 void free_symbol_table() {
@@ -251,12 +257,12 @@ void print_token(const char* name, const char* value) {//samo stampa
         printf("Parser token: %s\n", name);
 }
 
-ASTNode* root;
+ASTNode* root;//globalni pokazivac na korijeni cvor;cuva cijelu strukturu programa
 
 
 
 /* Line 189 of yacc.c  */
-#line 260 "gql.tab.c"
+#line 266 "gql.tab.c"
 
 /* Enabling traces.  */
 #ifndef YYDEBUG
@@ -323,7 +329,7 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 187 "gql.y"
+#line 193 "gql.y"
 
     char* str;
     struct ASTNode* node;
@@ -331,7 +337,7 @@ typedef union YYSTYPE
 
 
 /* Line 214 of yacc.c  */
-#line 335 "gql.tab.c"
+#line 341 "gql.tab.c"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
@@ -343,7 +349,7 @@ typedef union YYSTYPE
 
 
 /* Line 264 of yacc.c  */
-#line 347 "gql.tab.c"
+#line 353 "gql.tab.c"
 
 #ifdef short
 # undef short
@@ -645,11 +651,11 @@ static const yytype_int8 yyrhs[] =
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint16 yyrline[] =
 {
-       0,   210,   210,   217,   223,   234,   239,   249,   256,   263,
-     272,   277,   287,   293,   300,   308,   312,   319,   327,   344,
-     350,   358,   367,   375,   379,   394,   399,   408,   412,   421,
-     423,   439,   443,   448,   452,   459,   461,   463,   468,   470,
-     472,   476,   486,   490
+       0,   216,   216,   223,   229,   238,   243,   253,   260,   267,
+     276,   281,   291,   297,   304,   312,   316,   323,   331,   348,
+     354,   362,   371,   379,   385,   403,   408,   417,   421,   430,
+     437,   455,   459,   464,   468,   475,   477,   479,   484,   486,
+     488,   492,   502,   506
 };
 #endif
 
@@ -1606,27 +1612,16 @@ yyreduce:
         case 2:
 
 /* Line 1455 of yacc.c  */
-#line 211 "gql.y"
+#line 217 "gql.y"
     {
             root = new_ast_node(AST_PROGRAM, NULL); //inicijalizacija root čvora
-            add_child(root, (yyvsp[(1) - (2)].node));//dodavanje djece
-            add_child(root, (yyvsp[(2) - (2)].node));
+            add_child(root, (yyvsp[(1) - (2)].node));//cvor sa deklaracijama
+            add_child(root, (yyvsp[(2) - (2)].node));//cvor za sa komandama
             (yyval.node) = root; //vraćamo root kao rezultat pravila
         ;}
     break;
 
   case 3:
-
-/* Line 1455 of yacc.c  */
-#line 218 "gql.y"
-    {
-            root = new_ast_node(AST_PROGRAM, NULL);
-            add_child(root, (yyvsp[(1) - (1)].node));
-            (yyval.node) = root;
-        ;}
-    break;
-
-  case 4:
 
 /* Line 1455 of yacc.c  */
 #line 224 "gql.y"
@@ -1637,10 +1632,21 @@ yyreduce:
         ;}
     break;
 
+  case 4:
+
+/* Line 1455 of yacc.c  */
+#line 230 "gql.y"
+    {
+            root = new_ast_node(AST_PROGRAM, NULL);
+            add_child(root, (yyvsp[(1) - (1)].node));
+            (yyval.node) = root;
+        ;}
+    break;
+
   case 5:
 
 /* Line 1455 of yacc.c  */
-#line 235 "gql.y"
+#line 239 "gql.y"
     {
             (yyval.node) = new_ast_node(AST_DECLARATIONS,NULL);
             add_child((yyval.node), (yyvsp[(1) - (1)].node));
@@ -1650,11 +1656,11 @@ yyreduce:
   case 6:
 
 /* Line 1455 of yacc.c  */
-#line 240 "gql.y"
+#line 244 "gql.y"
     {
             ASTNode* node = new_ast_node(AST_DECLARATIONS,NULL);
-            add_child(node, (yyvsp[(1) - (2)].node));   
-            add_child(node, (yyvsp[(2) - (2)].node));
+            add_child(node, (yyvsp[(1) - (2)].node)); //rekurzivno predhodno definisana lista  
+            add_child(node, (yyvsp[(2) - (2)].node));//nova deklaracija kao drugo djete
             (yyval.node) = node;
         ;}
     break;
@@ -1662,7 +1668,7 @@ yyreduce:
   case 7:
 
 /* Line 1455 of yacc.c  */
-#line 250 "gql.y"
+#line 254 "gql.y"
     {
             print_token("QUERY\n", (yyvsp[(2) - (5)].str));
             add_symbol((yyvsp[(2) - (5)].str), SYM_QUERY,NULL);
@@ -1674,7 +1680,7 @@ yyreduce:
   case 8:
 
 /* Line 1455 of yacc.c  */
-#line 257 "gql.y"
+#line 261 "gql.y"
     { 
             print_token("QUERY_LIST\n", (yyvsp[(2) - (5)].str)); 
             add_symbol((yyvsp[(2) - (5)].str), SYM_QUERY,NULL);
@@ -1686,7 +1692,7 @@ yyreduce:
   case 9:
 
 /* Line 1455 of yacc.c  */
-#line 264 "gql.y"
+#line 268 "gql.y"
     { 
             print_token("RESULT_OF_QUERY\n", (yyvsp[(2) - (3)].str)); 
             add_symbol((yyvsp[(2) - (3)].str), SYM_QUERY,NULL);
@@ -1697,7 +1703,7 @@ yyreduce:
   case 10:
 
 /* Line 1455 of yacc.c  */
-#line 273 "gql.y"
+#line 277 "gql.y"
     {
             (yyval.node) = new_ast_node(AST_COMMANDS,NULL);
             add_child((yyval.node), (yyvsp[(1) - (1)].node));
@@ -1707,7 +1713,7 @@ yyreduce:
   case 11:
 
 /* Line 1455 of yacc.c  */
-#line 278 "gql.y"
+#line 282 "gql.y"
     {
             ASTNode* node = new_ast_node(AST_COMMANDS,NULL);
             add_child(node, (yyvsp[(1) - (2)].node));  
@@ -1719,7 +1725,7 @@ yyreduce:
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 288 "gql.y"
+#line 292 "gql.y"
     { 
             print_token("EXEC\n", (yyvsp[(2) - (3)].str));
             add_symbol((yyvsp[(2) - (3)].str), SYM_VAR,NULL);
@@ -1730,72 +1736,72 @@ yyreduce:
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 294 "gql.y"
+#line 298 "gql.y"
     { 
             printf("IF\n"); 
             (yyval.node) = new_ast_node(AST_IF,NULL);
-            add_child((yyval.node), (yyvsp[(2) - (5)].node));
-            add_child((yyval.node), (yyvsp[(4) - (5)].node));
+            add_child((yyval.node), (yyvsp[(2) - (5)].node));//uslov 
+            add_child((yyval.node), (yyvsp[(4) - (5)].node));//komande
         ;}
     break;
 
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 301 "gql.y"
+#line 305 "gql.y"
     { 
             print_token("FOR\n", (yyvsp[(2) - (7)].str));
             add_symbol((yyvsp[(2) - (7)].str), SYM_VAR,NULL);
             (yyval.node) = new_ast_node(AST_FOR,(yyvsp[(2) - (7)].str));
-            add_child((yyval.node), (yyvsp[(4) - (7)].node));
-            add_child((yyval.node), (yyvsp[(6) - (7)].node));
+            add_child((yyval.node), (yyvsp[(4) - (7)].node));//lista upita kroz koju prolazi
+            add_child((yyval.node), (yyvsp[(6) - (7)].node));//komande
         ;}
     break;
 
   case 15:
 
 /* Line 1455 of yacc.c  */
-#line 309 "gql.y"
+#line 313 "gql.y"
     {
-            (yyval.node) = (yyvsp[(1) - (2)].node);
+            (yyval.node) = (yyvsp[(1) - (2)].node);//prosledjuje na cvor assign
         ;}
     break;
 
   case 16:
 
 /* Line 1455 of yacc.c  */
-#line 313 "gql.y"
+#line 317 "gql.y"
     {
-            (yyval.node) = (yyvsp[(1) - (2)].node);
+            (yyval.node) = (yyvsp[(1) - (2)].node);//na direktive
         ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 320 "gql.y"
+#line 324 "gql.y"
     { 
             print_token("Assign EXEC\n", (yyvsp[(1) - (4)].str)); 
             add_symbol((yyvsp[(1) - (4)].str), SYM_VAR,NULL);
             add_symbol((yyvsp[(4) - (4)].str), SYM_VAR,NULL);
-            (yyval.node) = new_ast_node(AST_ASSIGN,(yyvsp[(1) - (4)].str));
-            add_child((yyval.node), new_ast_node(AST_EXEC, (yyvsp[(4) - (4)].str))); 
+            (yyval.node) = new_ast_node(AST_ASSIGN,(yyvsp[(1) - (4)].str));//za x
+            add_child((yyval.node), new_ast_node(AST_EXEC, (yyvsp[(4) - (4)].str))); //y
         ;}
     break;
 
   case 18:
 
 /* Line 1455 of yacc.c  */
-#line 328 "gql.y"
+#line 332 "gql.y"
     { 
             print_token("Assign SET\n", (yyvsp[(1) - (5)].str));
             add_symbol((yyvsp[(1) - (5)].str), SYM_VAR,NULL);
             add_symbol((yyvsp[(3) - (5)].str), SYM_VAR,NULL);
             add_symbol((yyvsp[(5) - (5)].str), SYM_VAR,NULL);
-            (yyval.node) = new_ast_node(AST_ASSIGN, (yyvsp[(1) - (5)].str));
-            ASTNode* left = new_ast_node(AST_VALUE, (yyvsp[(3) - (5)].str)); 
-            ASTNode* right = new_ast_node(AST_VALUE, (yyvsp[(5) - (5)].str)); 
-            ASTNode* op = (yyvsp[(4) - (5)].node);                         
+            (yyval.node) = new_ast_node(AST_ASSIGN, (yyvsp[(1) - (5)].str));//x
+            ASTNode* left = new_ast_node(AST_VALUE, (yyvsp[(3) - (5)].str)); //y
+            ASTNode* right = new_ast_node(AST_VALUE, (yyvsp[(5) - (5)].str)); //z
+            ASTNode* op = (yyvsp[(4) - (5)].node); //set_operator ++                        
             add_child(op, left);
             add_child(op, right);
             add_child((yyval.node), op);
@@ -1805,42 +1811,42 @@ yyreduce:
   case 19:
 
 /* Line 1455 of yacc.c  */
-#line 345 "gql.y"
+#line 349 "gql.y"
     { 
             print_token("Condition EMPTY\n", (yyvsp[(3) - (4)].str)); 
             add_symbol((yyvsp[(3) - (4)].str), SYM_VAR,NULL);
-            (yyval.node) = new_ast_node(AST_EMPTY, (yyvsp[(3) - (4)].str));
+            (yyval.node) = new_ast_node(AST_EMPTY, (yyvsp[(3) - (4)].str));//x
         ;}
     break;
 
   case 20:
 
 /* Line 1455 of yacc.c  */
-#line 351 "gql.y"
+#line 355 "gql.y"
     { 
             print_token("Condition URL_EXISTS\n", (yyvsp[(3) - (6)].str)); 
             add_symbol((yyvsp[(3) - (6)].str), SYM_VAR,NULL);
             add_symbol((yyvsp[(5) - (6)].str), SYM_VAR,NULL);
             (yyval.node) = new_ast_node(AST_URL_EXISTS, (yyvsp[(3) - (6)].str));
-            add_child((yyval.node), new_ast_node(AST_VALUE, (yyvsp[(5) - (6)].str)));
+            add_child((yyval.node), new_ast_node(AST_VALUE, (yyvsp[(5) - (6)].str)));//vrijednost za url
         ;}
     break;
 
   case 21:
 
 /* Line 1455 of yacc.c  */
-#line 359 "gql.y"
+#line 363 "gql.y"
     { 
             print_token("Condition NOT_EMPTY\n", (yyvsp[(3) - (4)].str));
             add_symbol((yyvsp[(3) - (4)].str), SYM_VAR,NULL);
-            (yyval.node) = new_ast_node(AST_NOT_EMPTY,(yyvsp[(3) - (4)].str)); 
+            (yyval.node) = new_ast_node(AST_NOT_EMPTY,(yyvsp[(3) - (4)].str)); //x
         ;}
     break;
 
   case 22:
 
 /* Line 1455 of yacc.c  */
-#line 368 "gql.y"
+#line 372 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_QUERY_LIST,NULL);
             add_child((yyval.node), (yyvsp[(2) - (3)].node));
@@ -1850,33 +1856,38 @@ yyreduce:
   case 23:
 
 /* Line 1455 of yacc.c  */
-#line 376 "gql.y"
+#line 380 "gql.y"
     {
-           (yyval.node) = (yyvsp[(1) - (1)].node);
+            (yyval.node) = (yyvsp[(1) - (1)].node);
+            //$$ = new_ast_node(AST_QUERY_LIST, NULL); // kreira listu
+            //add_child($$, $1);  //dodaje prvi query    
         ;}
     break;
 
   case 24:
 
 /* Line 1455 of yacc.c  */
-#line 380 "gql.y"
+#line 386 "gql.y"
     { 
-            if ((yyvsp[(1) - (3)].node)->type != AST_QUERY_LIST) {
+            if ((yyvsp[(1) - (3)].node)->type != AST_QUERY_LIST) {//ako predhodni cvor nije lista kreira se novi
                 ASTNode* list = new_ast_node(AST_QUERY_LIST, NULL);
                 add_child(list, (yyvsp[(1) - (3)].node));
                 add_child(list, (yyvsp[(3) - (3)].node));
                 (yyval.node) = list;
-            } else {
+            } else {//inace novi kao postojece dijete
                 add_child((yyvsp[(1) - (3)].node), (yyvsp[(3) - (3)].node));
                 (yyval.node) = (yyvsp[(1) - (3)].node);
             }
+            //add_child($1, $3);//dodaje novi query u postojecu listu
+            //$$ = $1;//vraca listu
+
         ;}
     break;
 
   case 25:
 
 /* Line 1455 of yacc.c  */
-#line 395 "gql.y"
+#line 404 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_QUERY,NULL);
             add_child((yyval.node), (yyvsp[(2) - (3)].node));
@@ -1886,7 +1897,7 @@ yyreduce:
   case 26:
 
 /* Line 1455 of yacc.c  */
-#line 400 "gql.y"
+#line 409 "gql.y"
     {
             add_symbol((yyvsp[(1) - (1)].str), SYM_VAR,NULL);
             (yyval.node) = new_ast_node(AST_QUERY,NULL);
@@ -1897,7 +1908,7 @@ yyreduce:
   case 27:
 
 /* Line 1455 of yacc.c  */
-#line 409 "gql.y"
+#line 418 "gql.y"
     {
             (yyval.node) = (yyvsp[(1) - (1)].node);
         ;}
@@ -1906,43 +1917,50 @@ yyreduce:
   case 28:
 
 /* Line 1455 of yacc.c  */
-#line 413 "gql.y"
+#line 422 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_OR, NULL); 
-            add_child((yyval.node), (yyvsp[(1) - (3)].node)); 
-            add_child((yyval.node), (yyvsp[(3) - (3)].node)); 
+            add_child((yyval.node), (yyvsp[(1) - (3)].node)); //lijevo
+            add_child((yyval.node), (yyvsp[(3) - (3)].node)); //desno
         ;}
     break;
 
   case 29:
 
 /* Line 1455 of yacc.c  */
-#line 422 "gql.y"
-    { (yyval.node) = (yyvsp[(1) - (1)].node); ;}
+#line 431 "gql.y"
+    { 
+            (yyval.node) = (yyvsp[(1) - (1)].node);
+           // $$ = new_ast_node(AST_JUXTAPOSITION, NULL);
+           // add_child($$, $1); 
+            
+        ;}
     break;
 
   case 30:
 
 /* Line 1455 of yacc.c  */
-#line 424 "gql.y"
+#line 438 "gql.y"
     {
 
-            if ((yyvsp[(1) - (2)].node)->type == AST_JUXTAPOSITION) {
+            if ((yyvsp[(1) - (2)].node)->type == AST_JUXTAPOSITION) {//ako je predhodni juxtaposition dodaje samo sjete
                 add_child((yyvsp[(1) - (2)].node), (yyvsp[(2) - (2)].node));
                 (yyval.node) = (yyvsp[(1) - (2)].node);
-            } else {
+            } else {//inace kreira novi cvor za kombinaciju
                 ASTNode* node = new_ast_node(AST_JUXTAPOSITION, NULL);
                 add_child(node, (yyvsp[(1) - (2)].node));
                 add_child(node, (yyvsp[(2) - (2)].node));
                 (yyval.node) = node;
             }
+            //add_child($1, $2);
+            //$$ = $1;
         ;}
     break;
 
   case 31:
 
 /* Line 1455 of yacc.c  */
-#line 440 "gql.y"
+#line 456 "gql.y"
     { 
             (yyval.node) = (yyvsp[(1) - (1)].node); 
         ;}
@@ -1951,7 +1969,7 @@ yyreduce:
   case 32:
 
 /* Line 1455 of yacc.c  */
-#line 444 "gql.y"
+#line 460 "gql.y"
     { 
              (yyval.node) = (yyvsp[(1) - (2)].node);
              add_child((yyval.node), (yyvsp[(2) - (2)].node));
@@ -1961,7 +1979,7 @@ yyreduce:
   case 33:
 
 /* Line 1455 of yacc.c  */
-#line 449 "gql.y"
+#line 465 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_TERM, (yyvsp[(1) - (1)].str)); 
         ;}
@@ -1970,7 +1988,7 @@ yyreduce:
   case 34:
 
 /* Line 1455 of yacc.c  */
-#line 453 "gql.y"
+#line 469 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_TERM, (yyvsp[(1) - (1)].str)); 
         ;}
@@ -1979,49 +1997,49 @@ yyreduce:
   case 35:
 
 /* Line 1455 of yacc.c  */
-#line 460 "gql.y"
+#line 476 "gql.y"
     { (yyval.node) = new_ast_node(AST_PLUS, NULL); ;}
     break;
 
   case 36:
 
 /* Line 1455 of yacc.c  */
-#line 462 "gql.y"
+#line 478 "gql.y"
     { (yyval.node) = new_ast_node(AST_MINUS, NULL); ;}
     break;
 
   case 37:
 
 /* Line 1455 of yacc.c  */
-#line 464 "gql.y"
+#line 480 "gql.y"
     { (yyval.node) = new_ast_node(AST_STAR, NULL); ;}
     break;
 
   case 38:
 
 /* Line 1455 of yacc.c  */
-#line 469 "gql.y"
+#line 485 "gql.y"
     { (yyval.node) = new_ast_node(AST_SET_PLUSPLUS, NULL); ;}
     break;
 
   case 39:
 
 /* Line 1455 of yacc.c  */
-#line 471 "gql.y"
+#line 487 "gql.y"
     { (yyval.node) = new_ast_node(AST_SET_DIFF, NULL); ;}
     break;
 
   case 40:
 
 /* Line 1455 of yacc.c  */
-#line 473 "gql.y"
+#line 489 "gql.y"
     { (yyval.node) = new_ast_node(AST_SET_INTER, NULL); ;}
     break;
 
   case 41:
 
 /* Line 1455 of yacc.c  */
-#line 477 "gql.y"
+#line 493 "gql.y"
     { 
             print_token("Directive\n", (yyvsp[(1) - (3)].str)); 
             add_symbol((yyvsp[(1) - (3)].str), SYM_DIRECTIVE,(yyvsp[(3) - (3)].node)->value);
@@ -2033,7 +2051,7 @@ yyreduce:
   case 42:
 
 /* Line 1455 of yacc.c  */
-#line 487 "gql.y"
+#line 503 "gql.y"
     { 
             (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(1) - (1)].str)); 
         ;}
@@ -2042,7 +2060,7 @@ yyreduce:
   case 43:
 
 /* Line 1455 of yacc.c  */
-#line 491 "gql.y"
+#line 507 "gql.y"
     {
              (yyval.node) = new_ast_node(AST_VALUE, (yyvsp[(1) - (1)].str)); 
         ;}
@@ -2051,7 +2069,7 @@ yyreduce:
 
 
 /* Line 1455 of yacc.c  */
-#line 2055 "gql.tab.c"
+#line 2073 "gql.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -2263,7 +2281,7 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 496 "gql.y"
+#line 512 "gql.y"
 
 
 void yyerror(const char *s){
