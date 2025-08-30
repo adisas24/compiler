@@ -19,11 +19,8 @@ typedef enum {
     AST_OR,
     AST_JUXTAPOSITION,
     AST_TERM,
-    //AST_OPERATOR,
-    //AST_SET_OPERATOR,
     AST_DIRECTIVE,
     AST_VALUE,
-    //AST_CONDITION,
     AST_PLUS,
     AST_MINUS,
     AST_STAR,
@@ -75,8 +72,6 @@ const char* ast_type_name(ASTNodeType type) {
         case AST_TERM: return "AST_TERM";
         case AST_DIRECTIVE: return "AST_DIRECTIVE";
         case AST_VALUE: return "AST_VALUE";
-        //case AST_SET_OPERATOR: return "AST_SET_OPERATOR";
-        //case AST_CONDITION: return "AST_CONDITION";
         case AST_PLUS: return "AST_PLUS";
         case AST_MINUS: return "AST_MINUS";
         case AST_STAR: return "AST_STAR";
@@ -114,6 +109,67 @@ void free_ast(ASTNode* node) {
 
 
 
+
+typedef enum { SYM_QUERY, SYM_RESULT, SYM_VAR, SYM_DIRECTIVE, SYM_UNKNOWN } SymbolType;
+
+typedef struct {
+    char* name;
+    SymbolType type;
+    char* value; // za direktive
+} Symbol;
+
+typedef struct {
+    Symbol* symbols;
+    int count;
+} SymbolTable;
+
+SymbolTable symtab = {NULL,0};
+
+void add_symbol(const char* name, SymbolType type, const char* value) {
+    int i;
+    for(i=0;i<symtab.count;i++)
+        if(strcmp(symtab.symbols[i].name, name)==0) return;
+    symtab.symbols = realloc(symtab.symbols, sizeof(Symbol)*(symtab.count+1));
+    symtab.symbols[symtab.count].name = strdup(name);
+    symtab.symbols[symtab.count].type = type;
+    symtab.symbols[symtab.count].value = value ? strdup(value) : NULL;
+    symtab.count++;
+}
+
+void print_symbol_table() {
+    printf("\n===== SYMBOL TABLE =====\n");
+    printf("%-4s %-12s %-12s %s\n", "ID", "Name", "Type", "Value");
+    printf("----------------------------------------\n");
+    int i;
+    for(i=0;i<symtab.count;i++){
+        const char* t;
+        switch(symtab.symbols[i].type){
+            case SYM_QUERY: t="QUERY"; break;
+            case SYM_RESULT: t="RESULT"; break;
+            case SYM_VAR: t="VAR"; break;
+            case SYM_DIRECTIVE: t="DIRECTIVE"; break;
+            default: t="UNKNOWN"; break;
+        }
+        printf("%-4d %-12s %-12s %s\n", i+1,
+               symtab.symbols[i].name,
+               t,
+               symtab.symbols[i].value ? symtab.symbols[i].value : "-");
+    }
+    printf("========================\n");
+}
+
+void free_symbol_table() {
+    int i;
+    for(i=0;i<symtab.count;i++){
+        free(symtab.symbols[i].name);
+        if(symtab.symbols[i].value) free(symtab.symbols[i].value);
+    }
+    free(symtab.symbols);
+    symtab.symbols = NULL;
+    symtab.count = 0;
+}
+
+
 void yyerror(const char *s);
 int yylex(void);//poziva lekser da dobije sledeci token
 
@@ -146,6 +202,7 @@ ASTNode* root;
 
 %left PIPE
 %left PLUS MINUS STAR
+%left PLUSPLUS MINUSMINUS STARSTAR
 
 %%
 
@@ -176,14 +233,15 @@ program
 declarations
     : declaration
         {
-            //treba li ovo mjenjati kao i sto je program gore
             $$ = new_ast_node(AST_DECLARATIONS,NULL);
             add_child($$, $1);
         }
     | declarations declaration
         {
-            add_child($1, $2);
-            $$ = $1;
+            ASTNode* node = new_ast_node(AST_DECLARATIONS,NULL);
+            add_child(node, $1);   
+            add_child(node, $2);
+            $$ = node;
         }
     ;
 
@@ -191,18 +249,21 @@ declaration
     : QUERY WORD EQUAL query SEMICOLON
         {
             print_token("QUERY\n", $2);
+            add_symbol($2, SYM_QUERY,NULL);
             $$ = new_ast_node(AST_QUERY_DECL, $2);
             add_child($$, $4);
         }
     | QUERY WORD EQUAL list_of_queries SEMICOLON
         { 
             print_token("QUERY_LIST\n", $2); 
-            $$ = new_ast_node(AST_QUERY_DECL, $2);
+            add_symbol($2, SYM_QUERY,NULL);
+            $$ = new_ast_node(AST_QUERY_LIST_DECL, $2);
             add_child($$, $4);
         }
     | RESULT_OF_QUERY WORD SEMICOLON
         { 
             print_token("RESULT_OF_QUERY\n", $2); 
+            add_symbol($2, SYM_QUERY,NULL);
             $$ = new_ast_node(AST_RESULT_DECL, $2);
         }
     ;
@@ -215,8 +276,10 @@ commands
         }
     | commands command
         {
-            add_child($1, $2);
-            $$ = $1;
+            ASTNode* node = new_ast_node(AST_COMMANDS,NULL);
+            add_child(node, $1);  
+            add_child(node, $2);
+            $$ = node;
         }
     ;
 
@@ -224,6 +287,7 @@ command
     : EXEC WORD SEMICOLON
         { 
             print_token("EXEC\n", $2);
+            add_symbol($2, SYM_VAR,NULL);
             $$ = new_ast_node(AST_EXEC,$2); 
         }
     | IF condition BEGIN_T commands END_T
@@ -235,7 +299,8 @@ command
         }
     | FOR WORD IN list_of_queries BEGIN_T commands END_T
         { 
-            print_token("FOR\n", $2); 
+            print_token("FOR\n", $2);
+            add_symbol($2, SYM_VAR,NULL);
             $$ = new_ast_node(AST_FOR,$2);
             add_child($$, $4);
             add_child($$, $6);
@@ -254,14 +319,18 @@ assign_command
     : WORD EQUAL EXEC WORD
         { 
             print_token("Assign EXEC\n", $1); 
+            add_symbol($1, SYM_VAR,NULL);
+            add_symbol($4, SYM_VAR,NULL);
             $$ = new_ast_node(AST_ASSIGN,$1);
             add_child($$, new_ast_node(AST_EXEC, $4)); 
         }
     | WORD EQUAL WORD set_operator WORD
         { 
             print_token("Assign SET\n", $1);
+            add_symbol($1, SYM_VAR,NULL);
+            add_symbol($3, SYM_VAR,NULL);
+            add_symbol($5, SYM_VAR,NULL);
             $$ = new_ast_node(AST_ASSIGN, $1);
-
             ASTNode* left = new_ast_node(AST_VALUE, $3); 
             ASTNode* right = new_ast_node(AST_VALUE, $5); 
             ASTNode* op = $4;                         
@@ -275,17 +344,21 @@ condition
     : EMPTY LPAREN WORD RPAREN
         { 
             print_token("Condition EMPTY\n", $3); 
+            add_symbol($3, SYM_VAR,NULL);
             $$ = new_ast_node(AST_EMPTY, $3);
         }
     | URL_EXISTS LPAREN WORD COMMA STRING RPAREN
         { 
             print_token("Condition URL_EXISTS\n", $3); 
+            add_symbol($3, SYM_VAR,NULL);
+            add_symbol($5, SYM_VAR,NULL);
             $$ = new_ast_node(AST_URL_EXISTS, $3);
             add_child($$, new_ast_node(AST_VALUE, $5));
         }
     | NOT_EMPTY LPAREN WORD RPAREN
         { 
             print_token("Condition NOT_EMPTY\n", $3);
+            add_symbol($3, SYM_VAR,NULL);
             $$ = new_ast_node(AST_NOT_EMPTY,$3); 
         }
     ;
@@ -325,6 +398,7 @@ query
         }
     | WORD
         {
+            add_symbol($1, SYM_VAR,NULL);
             $$ = new_ast_node(AST_QUERY,NULL);
             add_child($$, new_ast_node(AST_VALUE,$1));
         }
@@ -368,8 +442,8 @@ term
         }
     | operator term
         { 
-            $$ = new_ast_node(AST_TERM,NULL); 
-            add_child($$, $2);
+             $$ = $1;
+             add_child($$, $2);
         }
     | WORD
         { 
@@ -402,6 +476,7 @@ directive
     : WORD COLON VALUE
         { 
             print_token("Directive\n", $1); 
+            add_symbol($1, SYM_DIRECTIVE,$3->value);
             $$ = new_ast_node(AST_DIRECTIVE, $1);
             add_child($$, $3); 
         }
@@ -409,9 +484,13 @@ directive
 
 VALUE
     : WORD
-        { $$ = new_ast_node(AST_VALUE, $1); }
+        { 
+            $$ = new_ast_node(AST_VALUE, $1); 
+        }
     | STRING
-        { $$ = new_ast_node(AST_VALUE, $1); }
+        {
+             $$ = new_ast_node(AST_VALUE, $1); 
+        }
     ;
 
 %%
@@ -422,12 +501,13 @@ void yyerror(const char *s){
 
 
 int main() {
-    if(yyparse()==0){//ako je parser uspjesno satrttovan
+    if(yyparse()==0){
         printf("KRAJ PARSERA\n");
         print_ast(root,0);
-        free_ast(root);//oslobadja memoriju ast
-    } else {
-        printf("Parsiranje nije uradjeno.\n");
-    }
+        print_symbol_table();
+        free_ast(root);
+        free_symbol_table();
+    } else { printf("Parsiranje nije uradjeno.\n"); }
     return 0;
-}      
+}
+   
